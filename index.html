@@ -46,7 +46,7 @@
       <input id="emailInput" type="email" placeholder="ahmetgokhanakkol@gmail.com" />
       <label>Şifre</label>
       <input id="passInput" type="password" placeholder="••••••" />
-      <button id="loginBtn" type="button" onclick="girisYap()">Giriş Yap</button>
+      <button id="loginBtn" type="button">Giriş Yap</button>
       <p id="loginError" style="color:#dc2626; font-size:12px; margin-top:10px; font-weight:600;" class="hidden"></p>
     </div>
   </div>
@@ -57,28 +57,28 @@
         <div style="font-weight:700; font-size:15px;">Horasan Halk Ekmek</div>
         <div id="userBadge" style="font-size:11px;"></div>
       </div>
-      <button type="button" onclick="cikisYap()">Çıkış</button>
+      <button id="logoutBtn" type="button">Çıkış</button>
     </div>
 
     <div class="nav">
-      <button id="tab-satis" class="active" onclick="switchTab('satis')">15 Büfe Satış</button>
-      <button id="tab-rapor" onclick="switchTab('rapor')">Tarih Raporu</button>
-      <button id="tab-stok" onclick="switchTab('stok')">Stok Takip</button>
-      <button id="tab-maliyet" onclick="switchTab('maliyet')">Aylık İcmal</button>
+      <button id="tab-satis" class="active" type="button">15 Büfe Satış</button>
+      <button id="tab-rapor" type="button">Tarih Raporu</button>
+      <button id="tab-stok" type="button">Stok Takip</button>
+      <button id="tab-maliyet" type="button">Aylık İcmal</button>
     </div>
 
     <div class="container">
       <div id="sec-satis" class="card">
         <div class="grid-2">
-          <div><label>Satış Tarihi</label><input id="satisTarih" type="date" onchange="gunlukSatisYukle()" /></div>
-          <div><label>Ekmek Fiyatı (TL)</label><input id="ekmekFiyat" type="number" step="0.5" value="10" oninput="hesaplaGunluk()" class="admin-only" /></div>
+          <div><label>Satış Tarihi</label><input id="satisTarih" type="date" /></div>
+          <div><label>Ekmek Fiyatı (TL)</label><input id="ekmekFiyat" type="number" step="0.5" value="10" class="admin-only" /></div>
         </div>
         <div id="bufeListesi"></div>
         <div class="ozet-box row-between">
           <b>Günlük Toplam:</b>
           <b id="gunlukOzet" style="color:#b45309;">0 Adet / 0.00 TL</b>
         </div>
-        <button type="button" onclick="satisKaydet()" class="admin-only">Günlük Satışları Kaydet</button>
+        <button id="satisKaydetBtn" type="button" class="admin-only">Günlük Satışları Kaydet</button>
       </div>
 
       <div id="sec-rapor" class="card hidden">
@@ -87,14 +87,14 @@
           <div><label>Başlangıç</label><input id="raporBas" type="date" /></div>
           <div><label>Bitiş</label><input id="raporBit" type="date" /></div>
         </div>
-        <button type="button" onclick="raporGetir()" class="dark">Satışları Hesapla</button>
+        <button id="raporGetirBtn" type="button" class="dark">Satışları Hesapla</button>
         <div class="ozet-box" style="text-align:center; background:#ecfdf5; border-color:#a7f3d0;">
           <div style="font-size:12px; color:#047857;">Seçilen Tarihler Arası Toplam</div>
           <div id="raporAdet" style="font-size:16px; font-weight:700; margin:4px 0;">0 Adet Ekmek</div>
           <div id="raporTutar" style="font-size:22px; font-weight:800; color:#065f46;">0.00 TL</div>
         </div>
         <div id="raporDetayListe"></div>
-        <button type="button" class="green" onclick="exportSatisExcel()">📊 Satış Raporunu Excel İndir</button>
+        <button id="excelSatisBtn" type="button" class="green">📊 Satış Raporunu Excel İndir</button>
       </div>
 
       <div id="sec-stok" class="hidden">
@@ -122,13 +122,13 @@
             </div>
             <div><label>Miktar</label><input id="stokMiktar" type="number" step="0.1" placeholder="0" /></div>
           </div>
-          <button type="button" onclick="stokKaydet()">Stok Hareketini İşle</button>
+          <button id="stokKaydetBtn" type="button">Stok Hareketini İşle</button>
         </div>
 
         <div class="card">
           <h3 style="margin-top:0; font-size:15px;">Güncel Kalan Stok Durumu</h3>
           <div id="kalanStokKartlari" class="grid-2" style="margin-bottom:12px;"></div>
-          <button type="button" class="green" onclick="exportStokExcel()">📊 Stok Raporunu Excel İndir</button>
+          <button id="excelStokBtn" type="button" class="green">📊 Stok Raporunu Excel İndir</button>
           <h4 style="font-size:12px; color:#64748b; margin-bottom:6px;">Son Hareketler</h4>
           <div id="stokGecmisListe"></div>
         </div>
@@ -140,17 +140,21 @@
           <input id="icmalAy" type="month" style="width:auto; margin:0; padding:6px;" />
         </div>
         <div class="grid-2">
-          <div><label>Üretim Miktarı (Adet)</label><input id="mUretim" type="number" value="7734" oninput="hesaplaMaliyet()" class="admin-only" /></div>
-          <div><label>Fire (Adet)</label><input id="mFire" type="number" value="60" oninput="hesaplaMaliyet()" class="admin-only" /></div>
-          <div><label>Kullanılan Un (Çuval)</label><input id="mCuval" type="number" value="26" oninput="hesaplaMaliyet()" class="admin-only" /></div>
-          <div><label>Satış Fiyatı (TL)</label><input id="mSatisFiyat" type="number" step="0.5" value="10" oninput="hesaplaMaliyet()" class="admin-only" /></div>
+          <div><label>Üretim Miktarı (Adet)</label><input id="mUretim" type="number" value="7734" class="admin-only maliyet-in" /></div>
+          <div><label>Fire (Adet)</label><input id="mFire" type="number" value="60" class="admin-only maliyet-in" /></div>
+          <div><label>Kullanılan Un (Çuval)</label><input id="mCuval" type="number" value="26" class="admin-only maliyet-in" /></div>
+          <div><label>Satış Fiyatı (TL)</label><input id="mSatisFiyat" type="number" step="0.5" value="10" class="admin-only maliyet-in" /></div>
         </div>
         <div style="font-size:12px; font-weight:700; color:#b45309; margin:8px 0;">1 Birim Ekmek Maliyet Kalemleri (TL)</div>
         <div class="grid-2">
-          <div><label>Ekmek Un Maliyeti</label><input id="cUn" type="number" step="0.01" value="3.40" oninput="hesaplaMaliyet()" class="admin-only" /></div>
-          <div><label>Maya Maliyeti</label><input id="cMaya" type="number" step="0.01" value="1.31" oninput="hesaplaMaliyet()" class="admin-only" /></div>
-          <div><label>Katkı Maliyeti</label><input id="cKatki" type="number" step="0.01" value="0.27" oninput="hesaplaMaliyet()" class="admin-only" /></div>
-          <div><label>Tuz Maliyeti</label><input id="cTuz" type="number" step="0.01" value="0.02" oninput="hesaplaMaliyet()" class="admin-only" /></div>
-          <div><label>Doğalgaz Ort.</label><input id="cGaz" type="number" step="0.01" value="0.43" oninput="hesaplaMaliyet()" class="admin-only" /></div>
-          <div><label>Elektrik Ort.</label><input id="cElek" type="number" step="0.01" value="0.06" oninput="hesaplaMaliyet()" class="admin-only" /></div>
-          
+          <div><label>Ekmek Un Maliyeti</label><input id="cUn" type="number" step="0.01" value="3.40" class="admin-only maliyet-in" /></div>
+          <div><label>Maya Maliyeti</label><input id="cMaya" type="number" step="0.01" value="1.31" class="admin-only maliyet-in" /></div>
+          <div><label>Katkı Maliyeti</label><input id="cKatki" type="number" step="0.01" value="0.27" class="admin-only maliyet-in" /></div>
+          <div><label>Tuz Maliyeti</label><input id="cTuz" type="number" step="0.01" value="0.02" class="admin-only maliyet-in" /></div>
+          <div><label>Doğalgaz Ort.</label><input id="cGaz" type="number" step="0.01" value="0.43" class="admin-only maliyet-in" /></div>
+          <div><label>Elektrik Ort.</label><input id="cElek" type="number" step="0.01" value="0.06" class="admin-only maliyet-in" /></div>
+          <div><label>Üretim Personeli</label><input id="cPers" type="number" step="0.01" value="4.64" class="admin-only maliyet-in" /></div>
+          <div><label>Bakım Onarım</label><input id="cBakim" type="number" step="0.01" value="0.24" class="admin-only maliyet-in" /></div>
+        </div>
+        <label>Pazarlama & Dağıtım Maliyeti (TL)</label>
+        
