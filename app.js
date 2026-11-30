@@ -148,8 +148,25 @@ async function maliyetKaydet(){
   await fetch(D_URL+"/aylik_icmal/"+ay,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{ay:{stringValue:ay},uretim:{stringValue:document.getElementById("mUretim").value},fire:{stringValue:document.getElementById("mFire").value},cuval:{stringValue:document.getElementById("mCuval").value},satisFiyat:{stringValue:document.getElementById("mSatisFiyat").value},cUn:{stringValue:document.getElementById("cUn").value},cMaya:{stringValue:document.getElementById("cMaya").value},cKatki:{stringValue:document.getElementById("cKatki").value},cTuz:{stringValue:document.getElementById("cTuz").value},cGaz:{stringValue:document.getElementById("cGaz").value},cElek:{stringValue:document.getElementById("cElek").value},cPers:{stringValue:document.getElementById("cPers").value},cBakim:{stringValue:document.getElementById("cBakim").value},cPazarlama:{stringValue:document.getElementById("cPazarlama").value}}})});
   alert("✅ "+ay+" ayı icmal verileri kaydedildi!");
 }
-
 function indirDosya(ad,ic){
   const b=new Blob(new Array("\uFEFF"+ic),{type:"text/csv;charset=utf-8;"}),a=document.createElement("a");
   a.href=URL.createObjectURL(b);a.download=ad;a.click();
-                                   }
+}
+function indirSatis(){if(!raporCSV)return alert("Önce Satışları Hesapla butonuna basın.");indirDosya("Horasan_Halk_Ekmek_Satislar.csv",raporCSV);}
+function indirStok(){if(!stokCSV)return alert("Henüz stok kaydı yok.");indirDosya("Horasan_Halk_Ekmek_Stok.csv",stokCSV);}
+function indirIcmal(){
+  const u=Number(document.getElementById("mUretim").value||0),fi=Number(document.getElementById("mFire").value||0),c=Number(document.getElementById("mCuval").value||1);
+  indirDosya("Horasan_Halk_Ekmek_Aylik_Icmal.csv","HORASAN BELEDİYESİ GIDA LTD. ŞTİ.;AYLIK İCMAL\nDönem;"+document.getElementById("icmalAy").value+"\nÜRETİM MİKTARI;"+u+"\nFİRE;"+fi+"\nSATILAN EKMEK;"+(u-fi)+"\nKULLANILAN UN (ÇUVAL);"+c+"\nEKMEK ÜRETİM ORANI;"+(u/c).toFixed(2)+"\nEkmek Un Maliyeti;"+document.getElementById("cUn").value+"\nMaya Maliyeti;"+document.getElementById("cMaya").value+"\nKatkı Maliyeti;"+document.getElementById("cKatki").value+"\nTuz Maliyeti;"+document.getElementById("cTuz").value+"\nDoğalgaz Ortalama Maliyeti;"+document.getElementById("cGaz").value+"\nElektrik Ortalama Maliyeti;"+document.getElementById("cElek").value+"\nÜretim Personeli Ortalama Maliyeti;"+document.getElementById("cPers").value+"\nBakım Onarım / Diğer;"+document.getElementById("cBakim").value+"\nPazarlama Maliyeti;"+document.getElementById("cPazarlama").value);
+}
+function sekme(t){
+  document.getElementById("sec-satis").classList.add("hidden");
+  document.getElementById("sec-rapor").classList.add("hidden");
+  document.getElementById("sec-stok").classList.add("hidden");
+  document.getElementById("sec-maliyet").classList.add("hidden");
+  document.getElementById("tab-satis").classList.remove("active");
+  document.getElementById("tab-rapor").classList.remove("active");
+  document.getElementById("tab-stok").classList.remove("active");
+  document.getElementById("tab-maliyet").classList.remove("active");
+  document.getElementById("sec-"+t).classList.remove("hidden");
+  document.getElementById("tab-"+t).classList.add("active");
+}
