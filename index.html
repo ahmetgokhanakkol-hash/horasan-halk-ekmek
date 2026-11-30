@@ -38,7 +38,6 @@
 </head>
 <body>
 
-  <!-- GİRİŞ EKRANI -->
   <div id="loginScreen" class="login-wrap">
     <div class="card login-card">
       <div class="logo-circle">🍞</div>
@@ -48,19 +47,18 @@
       <input id="emailInput" type="email" placeholder="ahmetgokhanakkol@gmail.com" />
       <label>Şifre</label>
       <input id="passInput" type="password" placeholder="••••••" />
-      <button id="loginBtn">Giriş Yap</button>
-      <p id="loginError" style="color:#dc2626; font-size:12px; margin-top:10px;" class="hidden"></p>
+      <button id="loginBtn" type="button">Giriş Yap</button>
+      <p id="loginError" style="color:#dc2626; font-size:12px; margin-top:10px; font-weight:600;" class="hidden"></p>
     </div>
   </div>
 
-  <!-- ANA EKRAN -->
   <div id="appScreen" class="hidden">
     <div class="header">
       <div>
         <div style="font-weight:700; font-size:15px;">Horasan Halk Ekmek</div>
         <div id="userBadge" style="font-size:11px; opacity:0.9;"></div>
       </div>
-      <button id="logoutBtn">Çıkış</button>
+      <button id="logoutBtn" type="button">Çıkış</button>
     </div>
 
     <div class="nav">
@@ -71,7 +69,6 @@
     </div>
 
     <div class="container">
-      <!-- 1. BÜFE SATIŞ -->
       <div id="sec-satis" class="card">
         <div class="grid-2">
           <div><label>Satış Tarihi</label><input id="satisTarih" type="date" /></div>
@@ -85,7 +82,6 @@
         <button id="satisKaydetBtn" class="admin-only">Günlük Satışları Kaydet</button>
       </div>
 
-      <!-- 2. TARİH RAPORU -->
       <div id="sec-rapor" class="card hidden">
         <h3 style="margin-top:0; font-size:15px;">İki Tarih Arası Satış Sorgulama</h3>
         <div class="grid-2">
@@ -102,8 +98,7 @@
         <button class="green" onclick="exportSatisExcel()">📊 Satış Raporunu Excel İndir</button>
       </div>
 
-      <!-- 3. STOK TAKİP -->
-      <div id="sec-stok">
+      <div id="sec-stok" class="hidden">
         <div class="card admin-only">
           <h3 style="margin-top:0; font-size:15px;">Günlük Malzeme Giriş / Çıkış</h3>
           <div class="grid-2">
@@ -140,7 +135,6 @@
         </div>
       </div>
 
-      <!-- 4. AYLIK İCMAL -->
       <div id="sec-maliyet" class="card hidden">
         <div class="row-between" style="align-items:center; margin-bottom:10px;">
           <b style="font-size:14px;">AYLIK İCMAL & MALİYET</b>
@@ -159,4 +153,5 @@
           <div><label>Katkı Maliyeti</label><input id="cKatki" type="number" step="0.01" value="0.27" oninput="hesaplaMaliyet()" class="admin-only" /></div>
           <div><label>Tuz Maliyeti</label><input id="cTuz" type="number" step="0.01" value="0.02" oninput="hesaplaMaliyet()" class="admin-only" /></div>
           <div><label>Doğalgaz Ort.</label><input id="cGaz" type="number" step="0.01" value="0.43" oninput="hesaplaMaliyet()" class="admin-only" /></div>
+          <div><label>Elektrik Ort.</label><input id="cElek" type="number" step="0.01" value="0.06" oninput="hesaplaMaliyet()" class="admin-only" /></div>
           
