@@ -1,15 +1,15 @@
 {
   "name": "Horasan Halk Ekmek",
   "short_name": "Horasan Beled.",
-  "start_url": ".",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#e65100",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "image_1ddbcb2f.jpg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/jpeg"
     }
   ]
 }
