@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#d97706" />
+  <title>Horasan Belediyesi Halk Ekmek</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://sheetjs.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; }
+    .tab-active { border-bottom: 3px solid #d97706; color: #b45309; font-weight: 700; }
+  </style>
+</head>
+<body class="pb-20">
+
+  <!-- GİRİŞ EKRANI -->
+  <div id="loginScreen" class="min-h-screen flex flex-col justify-center px-6 bg-amber-50">
+    <div class="max-w-md w-full mx-auto bg-white p-8 rounded-2xl shadow-lg border border-amber-100">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 bg-amber-500 text-white rounded-full flex items-center justify-center mx-auto text-3xl font-bold shadow">🍞</div>
+        <h1 class="text-xl font-bold text-slate-800 mt-4">HORASAN BELEDİYESİ</h1>
+        <p class="text-sm text-amber-700 font-semibold">HALK EKMEK YÖNETİM SİSTEMİ</p>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">E-Posta Adresi</label>
+          <input id="emailInput" type="email" placeholder="ornek@horasan.bel.tr" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Şifre</label>
+          <input id="passInput" type="password" placeholder="••••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-amber-500" />
+        </div>
+        <button id="loginBtn" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3.5 rounded-xl shadow transition">Giriş Yap</button>
+        <p id="loginError" class="text-red-600 text-xs text-center hidden"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANA UYGULAMA EKRANI -->
+  <div id="appScreen" class="hidden max-w-2xl mx-auto">
+    <!-- Üst Bar -->
+    <header class="bg-amber-600 text-white p-4 shadow sticky top-0 z-20 flex justify-between items-center">
+      <div>
+        <h1 class="font-bold text-base">Horasan Halk Ekmek</h1>
+        <p id="userBadge" class="text-xs text-amber-100"></p>
+      </div>
+      <button id="logoutBtn" class="bg-amber-700 px-3 py-1.5 rounded-lg text-xs font-semibold">Çıkış</button>
+    </header>
+
+    <!-- Sekmeler -->
+    <nav class="bg-white border-b flex text-xs text-slate-600 sticky top-[60px] z-10 shadow-sm">
+      <button onclick="switchTab('satis')" id="tab-satis" class="flex-1 py-3 text-center tab-active">15 Büfe Satış</button>
+      <button onclick="switchTab('rapor')" id="tab-rapor" class="flex-1 py-3 text-center">Tarih Raporu</button>
+      <button onclick="switchTab('stok')" id="tab-stok" class="flex-1 py-3 text-center">Stok Takip</button>
+      <button onclick="switchTab('maliyet')" id="tab-maliyet" class="flex-1 py-3 text-center">Aylık İcmal</button>
+    </nav>
+
+    <!-- 1. SEKME: 15 BÜFE GÜNLÜK SATIŞ -->
+    <section id="sec-satis" class="p-4 space-y-4">
+      <div class="bg-white p-4 rounded-xl shadow-sm border space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Satış Tarihi</label>
+            <input id="satisTarih" type="date" class="w-full p-2.5 border rounded-lg text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Ekmek Fiyatı (TL)</label>
+            <input id="ekmekFiyat" type="number" step="0.5" value="10" class="w-full p-2.5 border rounded-lg text-sm font-bold text-amber-700 admin-only" />
+          </div>
+        </div>
+        <div id="bufeListesi" class="space-y-2 pt-2 border-t"></div>
+        <div class="bg-amber-50 p-3 rounded-lg flex justify-between items-center font-bold text-sm">
+          <span>Günlük Toplam:</span>
+          <span id="gunlukOzet" class="text-amber-800">0 Adet / 0.00 TL</span>
+        </div>
+        <button id="satisKaydetBtn" class="w-full bg-amber-600 text-white font-bold py-3 rounded-xl shadow admin-only">Günlük Satışları Kaydet</button>
+      </div>
+    </section>
+
+    <!-- 2. SEKME: İKİ TARİH ARASI SATIŞ RAPORU -->
+    <section id="sec-rapor" class="p-4 space-y-4 hidden">
+      <div class="bg-white p-4 rounded-xl shadow-sm border space-y-3">
+        <h2 class="font-bold text-sm text-slate-700">Tarih Aralığı Satış Sorgulama</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-500">Başlangıç</label>
+            <input id="raporBas" type="date" class="w-full p-2 border rounded-lg text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500">Bitiş</label>
+            <input id="raporBit" type="date" class="w-full p-2 border rounded-lg text-sm" />
+          </div>
+        </div>
+        <button id="raporGetirBtn" class="w-full bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm">Satışları Hesapla</button>
+        <div id="raporSonuc" class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-center space-y-1">
+          <p class="text-xs text-emerald-700">Seçilen Tarihler Arası Toplam</p>
+          <p id="raporAdet" class="text-lg font-bold text-emerald-900">0 Adet Ekmek</p>
+          <p id="raporTutar" class="text-2xl font-extrabold text-emerald-700">0.00 TL</p>
+        </div>
+        <div id="raporDetayListe" class="divide-y text-xs"></div>
+        <button onclick="exportSatisExcel()" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl text-sm shadow">📊 Satış Raporunu Excel İndir</button>
+      </div>
+    </section>
+
+    <!-- 3. SEKME: STOK TAKİBİ -->
+    <section id="sec-stok" class="p-4 space-y-4 hidden">
+      <div class="bg-white p-4 rounded-xl shadow-sm border space-y-3 admin-only">
+        <h2 class="font-bold text-sm text-slate-700">Günlük Malzeme Giriş / Çıkış</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="stokTarih" type="date" class="p-2 border rounded-lg text-sm" />
+          <select id="stokMalzeme" class="p-2 border rounded-lg text-sm font-semibold">
+            <option value="Un (Çuval)">Un (Çuval)</option>
+            <option value="Maya (Kg)">Maya (Kg)</option>
+            <option value="Tuz (Kg)">Tuz (Kg)</option>
+            <option value="Katkı (Kg)">Katkı (Kg)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="stokIslem" class="p-2 border rounded-lg text-sm">
+            <option value="Giriş">Depoya Giriş (+)</option>
+            <option value="Çıkış">Üretime Çıkış (-)</option>
+          </select>
+          <input id="stokMiktar" type="number" step="0.1" placeholder="Miktar" class="p-2 border rounded-lg text-sm" />
+        </div>
+        <button id="stokKaydetBtn" class="w-full bg-amber-600 text-white font-bold py-2.5 rounded-xl text-sm">Stok Hareketini İşle</button>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl shadow-sm border space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-sm text-slate-700">Güncel Kalan Stok Durumu</h3>
+          <button onclick="exportStokExcel()" class="bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">📊 Excel İndir</button>
+        </div>
+        <div id="kalanStokKartlari" class="grid grid-cols-2 gap-2"></div>
+        <h4 class="font-bold text-xs text-slate-500 pt-2">Son Hareketler</h4>
+        <div id="stokGecmisListe" class="divide-y text-xs max-h-60 overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- 4. SEKME: AYLIK İCMAL VE MALİYET -->
+    <section id="sec-maliyet" class="p-4 space-y-4 hidden">
+      <div class="bg-white p-4 rounded-xl shadow-sm border space-y-3">
+        <div class="flex justify-between items-center">
+          <h2 class="font-bold text-sm text-slate-800">AYLIK İCMAL & BİRİM MALİYET</h2>
+          <input id="icmalAy" type="month" class="p-1.5 border rounded-lg text-xs font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div><label class="text-slate-500">Üretim Miktarı (Adet)</label><input id="mUretim" type="number" value="7734" oninput="hesaplaMaliyet()" class="w-full p-2 border rounded admin-only" /></div>
+          <div><label class="text-slate-500">Fire (Adet)</label><input id="mFire" type="number" value="60" oninput="hesaplaMaliyet()" class="w-full p-2 border rounded admin-only" /></div>
+          <div><label class="text-slate-500">Kullanılan Un (Çuval)</label><input id="mCuval" type="number" value="26" oninput="hesaplaMaliyet()" class="w-full p-2 border rounded admin-only" /></div>
+          <div><label class="text-slate-500">Birim Satış Fiyatı (TL)</label><input id="mSatisFiyat" type="number" step="0.5" value="10" oninput="hesaplaMaliyet()" class="w-full p-2 border rounded admin-only" /></div>
+        </div>
+        <div class="border-t pt-2">
+          <p class="text-xs font-bold text-amber-700 mb-2">1 Birim Ekmek Maliyet Kalemleri (TL)</p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div><label>Un Maliyeti</label><input id="cUn" type="number" step="0.01" value="3.40" oninput="hesaplaMaliyet()" class="w-full p-2 border rounded admin-only" /></div>
+            <div><label>Maya Maliyeti</label><input id="cMaya" type="number" step="0.01" value="1.31" oninput="hesaplaMaliyet()" class="w-full p-2 border rounded admin-only" /></div>
+            <div><label>Katkı Maliyeti</label><input id="cKatki" type="number" step="0.01" value="0.27" oninput="hesaplaMaliyet()" class="w-full p-2 border rounded admin-only" /></div>
+  
