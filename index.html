@@ -2,18 +2,21 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Horasan Belediyesi Halk Ekmek</title>
-  <script src="https://cloudflare.com"></script>
+  <script src="https://gstatic.com"></script>
+  <script src="https://gstatic.com"></script>
+  <script src="https://gstatic.com"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: sans-serif; }
     body { margin: 0; background: #f1f5f9; color: #1e293b; padding-bottom: 40px; }
     .hidden { display: none !important; }
     .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #fffbeb; }
     .card { background: #fff; padding: 20px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; margin-bottom: 14px; }
     .login-card { width: 100%; max-width: 400px; text-align: center; }
     .logo-circle { width: 64px; height: 64px; background: #d97706; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 12px; }
-    h1 { font-size: 18px; margin: 0; color: #0f172a; }
+    h1 { font-size: 18px; margin: 0; }
     .sub { font-size: 12px; color: #b45309; font-weight: 700; margin: 4px 0 20px; }
     label { display: block; text-align: left; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
     input, select { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; margin-bottom: 12px; background: #fff; }
@@ -22,7 +25,7 @@
     button.dark { background: #1e293b; }
     .header { background: #d97706; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; }
     .header button { width: auto; padding: 6px 12px; font-size: 12px; background: #92400e; }
-    .nav { display: flex; background: #fff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 56px; z-index: 10; }
+    .nav { display: flex; background: #fff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 52px; z-index: 10; }
     .nav button { flex: 1; background: none; color: #64748b; border-radius: 0; padding: 12px 4px; font-size: 12px; border-bottom: 3px solid transparent; }
     .nav button.active { color: #b45309; border-bottom-color: #d97706; background: #fffbeb; }
     .container { max-width: 600px; margin: 0 auto; padding: 14px; }
@@ -47,7 +50,7 @@
       <input id="emailInput" type="email" placeholder="ahmetgokhanakkol@gmail.com" />
       <label>Şifre</label>
       <input id="passInput" type="password" placeholder="••••••" />
-      <button id="loginBtn" type="button">Giriş Yap</button>
+      <button id="loginBtn" type="button" onclick="girisYap()">Giriş Yap</button>
       <p id="loginError" style="color:#dc2626; font-size:12px; margin-top:10px; font-weight:600;" class="hidden"></p>
     </div>
   </div>
@@ -56,9 +59,9 @@
     <div class="header">
       <div>
         <div style="font-weight:700; font-size:15px;">Horasan Halk Ekmek</div>
-        <div id="userBadge" style="font-size:11px; opacity:0.9;"></div>
+        <div id="userBadge" style="font-size:11px;"></div>
       </div>
-      <button id="logoutBtn" type="button">Çıkış</button>
+      <button type="button" onclick="cikisYap()">Çıkış</button>
     </div>
 
     <div class="nav">
@@ -71,7 +74,7 @@
     <div class="container">
       <div id="sec-satis" class="card">
         <div class="grid-2">
-          <div><label>Satış Tarihi</label><input id="satisTarih" type="date" /></div>
+          <div><label>Satış Tarihi</label><input id="satisTarih" type="date" onchange="gunlukSatisYukle()" /></div>
           <div><label>Ekmek Fiyatı (TL)</label><input id="ekmekFiyat" type="number" step="0.5" value="10" oninput="hesaplaGunluk()" class="admin-only" /></div>
         </div>
         <div id="bufeListesi"></div>
@@ -79,7 +82,7 @@
           <b>Günlük Toplam:</b>
           <b id="gunlukOzet" style="color:#b45309;">0 Adet / 0.00 TL</b>
         </div>
-        <button id="satisKaydetBtn" class="admin-only">Günlük Satışları Kaydet</button>
+        <button type="button" onclick="satisKaydet()" class="admin-only">Günlük Satışları Kaydet</button>
       </div>
 
       <div id="sec-rapor" class="card hidden">
@@ -88,14 +91,14 @@
           <div><label>Başlangıç</label><input id="raporBas" type="date" /></div>
           <div><label>Bitiş</label><input id="raporBit" type="date" /></div>
         </div>
-        <button id="raporGetirBtn" class="dark">Satışları Hesapla</button>
+        <button type="button" onclick="raporGetir()" class="dark">Satışları Hesapla</button>
         <div class="ozet-box" style="text-align:center; background:#ecfdf5; border-color:#a7f3d0;">
           <div style="font-size:12px; color:#047857;">Seçilen Tarihler Arası Toplam</div>
           <div id="raporAdet" style="font-size:16px; font-weight:700; margin:4px 0;">0 Adet Ekmek</div>
           <div id="raporTutar" style="font-size:22px; font-weight:800; color:#065f46;">0.00 TL</div>
         </div>
         <div id="raporDetayListe"></div>
-        <button class="green" onclick="exportSatisExcel()">📊 Satış Raporunu Excel İndir</button>
+        <button type="button" class="green" onclick="exportSatisExcel()">📊 Satış Raporunu Excel İndir</button>
       </div>
 
       <div id="sec-stok" class="hidden">
@@ -123,13 +126,13 @@
             </div>
             <div><label>Miktar</label><input id="stokMiktar" type="number" step="0.1" placeholder="0" /></div>
           </div>
-          <button id="stokKaydetBtn">Stok Hareketini İşle</button>
+          <button type="button" onclick="stokKaydet()">Stok Hareketini İşle</button>
         </div>
 
         <div class="card">
           <h3 style="margin-top:0; font-size:15px;">Güncel Kalan Stok Durumu</h3>
           <div id="kalanStokKartlari" class="grid-2" style="margin-bottom:12px;"></div>
-          <button class="green" onclick="exportStokExcel()">📊 Stok Raporunu Excel İndir</button>
+          <button type="button" class="green" onclick="exportStokExcel()">📊 Stok Raporunu Excel İndir</button>
           <h4 style="font-size:12px; color:#64748b; margin-bottom:6px;">Son Hareketler</h4>
           <div id="stokGecmisListe"></div>
         </div>
@@ -152,6 +155,4 @@
           <div><label>Maya Maliyeti</label><input id="cMaya" type="number" step="0.01" value="1.31" oninput="hesaplaMaliyet()" class="admin-only" /></div>
           <div><label>Katkı Maliyeti</label><input id="cKatki" type="number" step="0.01" value="0.27" oninput="hesaplaMaliyet()" class="admin-only" /></div>
           <div><label>Tuz Maliyeti</label><input id="cTuz" type="number" step="0.01" value="0.02" oninput="hesaplaMaliyet()" class="admin-only" /></div>
-          <div><label>Doğalgaz Ort.</label><input id="cGaz" type="number" step="0.01" value="0.43" oninput="hesaplaMaliyet()" class="admin-only" /></div>
-          <div><label>Elektrik Ort.</label><input id="cElek" type="number" step="0.01" value="0.06" oninput="hesaplaMaliyet()" class="admin-only" /></div>
           
