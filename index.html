@@ -305,7 +305,6 @@ async function stokKaydet(){
     alert("❌ Stok kaydedilemedi: "+e.message);
   }
 }
-
 async function stokYukle(){
   try{
     const r=await fetch(D_URL+"/stok_hareketleri?pageSize=1000",{headers:authHeaders()});
@@ -314,7 +313,7 @@ async function stokYukle(){
       throw new Error(j.error?j.error.message:"Stok okunamadı ("+r.status+")");
     }
     let un=0,maya=0,tuz=0,katki=0;
-    stokCSV="Tarih;Malzeme;Islem;Miktar\n";
+    const kayitlar=[];
     const g=document.getElementById("stokGecmisListe");
     g.innerHTML="";
 
@@ -326,14 +325,31 @@ async function stokYukle(){
       const mik=Number(f.miktar?(f.miktar.doubleValue||f.miktar.integerValue):0);
       const net=Number(f.netMiktar?(f.netMiktar.doubleValue||f.netMiktar.integerValue):0);
 
-      stokCSV+=t+";"+m+";"+isl+";"+mik+"\n";
       if(m==="Un (Çuval)")un+=net;
       if(m==="Maya (Kg)")maya+=net;
       if(m==="Tuz (Kg)")tuz+=net;
       if(m==="Katkı (Kg)")katki+=net;
 
-      g.innerHTML+='<div class="list-item"><span>'+t+' - '+m+'</span><b style="color:'+(isl==="Giriş"?"#16a34a":"#dc2626")+'">'+isl+': '+mik+'</b></div>';
+      kayitlar.push({t,m,isl,mik,net});
     });
+
+    kayitlar.sort((a,b)=>a.t.localeCompare(b.t));
+
+    let tabloSatirlari="";
+    kayitlar.forEach(k=>{
+      tabloSatirlari+="<tr><td>"+k.t+"</td><td>"+k.m+"</td><td>"+k.isl+"</td><td>"+String(k.mik).replace(".",",")+"</td><td>"+String(k.net).replace(".",",")+"</td></tr>";
+      g.innerHTML+='<div class="list-item"><span>'+k.t+' - '+k.m+'</span><b style="color:'+(k.isl==="Giriş"?"#16a34a":"#dc2626")+'">'+k.isl+': '+k.mik+'</b></div>';
+    });
+
+    stokCSV="<tr><th colspan='5' style='background:#d97706;color:#fff'>HORASAN BELEDİYESİ HALK EKMEK - STOK HAREKETLERİ</th></tr>"+
+            "<tr><th>Tarih</th><th>Malzeme</th><th>İşlem Türü</th><th>Miktar</th><th>Net Etki</th></tr>"+
+            tabloSatirlari+
+            "<tr><td colspan='5'></td></tr>"+
+            "<tr><th colspan='2' style='background:#f1f5f9'>GÜNCEL KALAN STOK ÖZETİ</th><th style='background:#f1f5f9'>Kalan Miktar</th><td colspan='2'></td></tr>"+
+            "<tr><td colspan='2'>Un (Çuval)</td><td><b>"+un.toFixed(2).replace(".",",")+"</b></td><td colspan='2'></td></tr>"+
+            "<tr><td colspan='2'>Maya (Kg)</td><td><b>"+maya.toFixed(2).replace(".",",")+"</b></td><td colspan='2'></td></tr>"+
+            "<tr><td colspan='2'>Tuz (Kg)</td><td><b>"+tuz.toFixed(2).replace(".",",")+"</b></td><td colspan='2'></td></tr>"+
+            "<tr><td colspan='2'>Katkı (Kg)</td><td><b>"+katki.toFixed(2).replace(".",",")+"</b></td><td colspan='2'></td></tr>";
 
     document.getElementById("kalanStokKartlari").innerHTML=
       '<div class="stok-card"><div style="font-size:11px;color:#64748b">Un (Çuval)</div><div style="font-size:16px;font-weight:800">'+un.toFixed(2)+'</div></div>'+
@@ -353,22 +369,63 @@ function hesaplaMaliyet(){
 
 async function maliyetKaydet(){
   const ay=document.getElementById("icmalAy").value;
+  const r=await fetch(D_URL+"/aylik_icmal/"+ay,{method:"PATCH",headers:authHeaders(),body:JSON.stringify({fields:{ay:{stringValue:ay},uretim:{stringValue:document.getElementById("mUretim").value},fire:{stringValue:document.getElementById("mFire").value},cuval:{stringValue:document.getElementById("mCuval").value},satisFiyat:{stringValue:document.getElementById("mSatisFiyat").value},cUn:{stringValue:document.getElementById("cUn").value},cMaya:{stringValue:document.getElementById("cMaya").value},cKatki:{stringValue:document.getElementById("cKatki").value},cTuz:{stringValue:document.getElementById("cTuz").value},cGaz:{stringValue:document.getElementById("cGaz").value},cElek:{stringValue:document.getElementById("cElek").value},cPers:{stringValue:document.getElementById("cPers").value},cBakim:{stringValue:document.getElementById("cBakim").value},cPazarlama:{stringValue:document.getElementById("cPazarlama").value}}})});
   if(!r.ok){
     const err=await r.json();
     return alert("❌ Kayıt Hatası: "+(err.error?err.error.message:r.status));
   }
   alert("✅ "+ay+" ayı icmal verileri kaydedildi!");
 }
-function indirDosya(ad,ic){
-  const b=new Blob(new Array("\uFEFF"+ic),{type:"text/csv;charset=utf-8;"}),a=document.createElement("a");
-  a.href=URL.createObjectURL(b);a.download=ad;a.click();
+
+function indirExcelTablo(dosyaAdi, tabloIcerik){
+  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px}th,td{border:1px solid #94a3b8;padding:6px 10px;text-align:left}th{background:#e2e8f0;font-weight:bold}</style></head><body><table>'+tabloIcerik+'</table></body></html>';
+  const b=new Blob(["\uFEFF"+html],{type:"application/vnd.ms-excel;charset=utf-8;"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(b);
+  a.download=dosyaAdi;
+  a.click();
 }
-function indirSatis(){if(!raporCSV)return alert("Önce Satışları Hesapla butonuna basın.");indirDosya("Horasan_Halk_Ekmek_Satislar.csv",raporCSV);}
-function indirStok(){if(!stokCSV)return alert("Henüz stok kaydı yok.");indirDosya("Horasan_Halk_Ekmek_Stok.csv",stokCSV);}
+
+function indirSatis(){
+  const l=document.getElementById("raporDetayListe").querySelectorAll(".list-item");
+  if(!l.length)return alert("Önce Satışları Hesapla butonuna basın.");
+  let satirlar="<tr><th colspan='3' style='background:#16a34a;color:#fff'>HORASAN BELEDİYESİ HALK EKMEK - SATIŞ RAPORU</th></tr><tr><th>Tarih</th><th>Satılan Adet</th><th>Toplam Tutar (TL)</th></tr>";
+  l.forEach(item=>{
+    const sp=item.querySelector("span").innerText;
+    const b=item.querySelector("b").innerText.split(" Adet - ");
+    satirlar+="<tr><td>"+sp+"</td><td>"+b[0]+"</td><td>"+b[1].replace(" TL","").replace(".",",")+"</td></tr>";
+  });
+  satirlar+="<tr><th>GENEL TOPLAM</th><th>"+document.getElementById("raporAdet").innerText+"</th><th>"+document.getElementById("raporTutar").innerText.replace(".",",")+"</th></tr>";
+  indirExcelTablo("Horasan_Halk_Ekmek_Satislar.xls",satirlar);
+}
+
+function indirStok(){
+  if(!stokCSV)return alert("Henüz stok kaydı yok.");
+  indirExcelTablo("Horasan_Halk_Ekmek_Stok.xls",stokCSV);
+}
+
 function indirIcmal(){
   const u=Number(document.getElementById("mUretim").value||0),fi=Number(document.getElementById("mFire").value||0),c=Number(document.getElementById("mCuval").value||1);
-  indirDosya("Horasan_Halk_Ekmek_Aylik_Icmal.csv","HORASAN BELEDİYESİ GIDA LTD. ŞTİ.;AYLIK İCMAL\nDönem;"+document.getElementById("icmalAy").value+"\nÜRETİM MİKTARI;"+u+"\nFİRE;"+fi+"\nSATILAN EKMEK;"+(u-fi)+"\nKULLANILAN UN (ÇUVAL);"+c+"\nEKMEK ÜRETİM ORANI;"+(u/c).toFixed(2)+"\nEkmek Un Maliyeti;"+document.getElementById("cUn").value+"\nMaya Maliyeti;"+document.getElementById("cMaya").value+"\nKatkı Maliyeti;"+document.getElementById("cKatki").value+"\nTuz Maliyeti;"+document.getElementById("cTuz").value+"\nDoğalgaz Ortalama Maliyeti;"+document.getElementById("cGaz").value+"\nElektrik Ortalama Maliyeti;"+document.getElementById("cElek").value+"\nÜretim Personeli Ortalama Maliyeti;"+document.getElementById("cPers").value+"\nBakım Onarım / Diğer;"+document.getElementById("cBakim").value+"\nPazarlama Maliyeti;"+document.getElementById("cPazarlama").value);
+  const satirlar="<tr><th colspan='2' style='background:#1e293b;color:#fff'>HORASAN BELEDİYESİ GIDA LTD. ŞTİ. - AYLIK İCMAL</th></tr>"+
+    "<tr><th>Kalem</th><th>Değer</th></tr>"+
+    "<tr><td>Dönem</td><td>"+document.getElementById("icmalAy").value+"</td></tr>"+
+    "<tr><td>Üretim Miktarı</td><td>"+u+"</td></tr>"+
+    "<tr><td>Fire (Adet)</td><td>"+fi+"</td></tr>"+
+    "<tr><td>Satılan Ekmek</td><td>"+(u-fi)+"</td></tr>"+
+    "<tr><td>Kullanılan Un (Çuval)</td><td>"+c+"</td></tr>"+
+    "<tr><td>Ekmek Üretim Oranı</td><td>"+(u/c).toFixed(2).replace(".",",")+"</td></tr>"+
+    "<tr><td>Ekmek Un Maliyeti (TL)</td><td>"+document.getElementById("cUn").value.replace(".",",")+"</td></tr>"+
+    "<tr><td>Maya Maliyeti (TL)</td><td>"+document.getElementById("cMaya").value.replace(".",",")+"</td></tr>"+
+    "<tr><td>Katkı Maliyeti (TL)</td><td>"+document.getElementById("cKatki").value.replace(".",",")+"</td></tr>"+
+    "<tr><td>Tuz Maliyeti (TL)</td><td>"+document.getElementById("cTuz").value.replace(".",",")+"</td></tr>"+
+    "<tr><td>Doğalgaz Ort. Maliyeti (TL)</td><td>"+document.getElementById("cGaz").value.replace(".",",")+"</td></tr>"+
+    "<tr><td>Elektrik Ort. Maliyeti (TL)</td><td>"+document.getElementById("cElek").value.replace(".",",")+"</td></tr>"+
+    "<tr><td>Üretim Personeli Ort. Maliyeti (TL)</td><td>"+document.getElementById("cPers").value.replace(".",",")+"</td></tr>"+
+    "<tr><td>Bakım Onarım / Diğer (TL)</td><td>"+document.getElementById("cBakim").value.replace(".",",")+"</td></tr>"+
+    "<tr><td>Pazarlama Maliyeti (TL)</td><td>"+document.getElementById("cPazarlama").value.replace(".",",")+"</td></tr>";
+  indirExcelTablo("Horasan_Halk_Ekmek_Aylik_Icmal.xls",satirlar);
 }
+
 function sekme(t){
   document.getElementById("sec-satis").classList.add("hidden");
   document.getElementById("sec-rapor").classList.add("hidden");
@@ -379,10 +436,10 @@ function sekme(t){
   document.getElementById("tab-stok").classList.remove("active");
   document.getElementById("tab-maliyet").classList.remove("active");
   document.getElementById("sec-"+t).classList.remove("hidden");
-  document.getElementById("tab-"+t).classList.add("active");
+    document.getElementById("tab-"+t).classList.add("active");
 }
 </script>
 </body>
 </html>
 
-  
+
