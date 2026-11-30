@@ -4,10 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Horasan Belediyesi Halk Ekmek</title>
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
-  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; font-family: sans-serif; }
     body { margin: 0; background: #f1f5f9; color: #1e293b; padding-bottom: 40px; }
@@ -50,7 +46,7 @@
       <input id="emailInput" type="email" placeholder="ahmetgokhanakkol@gmail.com" />
       <label>Şifre</label>
       <input id="passInput" type="password" placeholder="••••••" />
-      <button id="loginBtn" type="button" onclick="girisYap()">Giriş Yap</button>
+      <button id="loginBtn" type="button" onclick="girisYap()">Sistem Yükleniyor...</button>
       <p id="loginError" style="color:#dc2626; font-size:12px; margin-top:10px; font-weight:600;" class="hidden"></p>
     </div>
   </div>
@@ -155,4 +151,6 @@
           <div><label>Maya Maliyeti</label><input id="cMaya" type="number" step="0.01" value="1.31" oninput="hesaplaMaliyet()" class="admin-only" /></div>
           <div><label>Katkı Maliyeti</label><input id="cKatki" type="number" step="0.01" value="0.27" oninput="hesaplaMaliyet()" class="admin-only" /></div>
           <div><label>Tuz Maliyeti</label><input id="cTuz" type="number" step="0.01" value="0.02" oninput="hesaplaMaliyet()" class="admin-only" /></div>
+          <div><label>Doğalgaz Ort.</label><input id="cGaz" type="number" step="0.01" value="0.43" oninput="hesaplaMaliyet()" class="admin-only" /></div>
+          <div><label>Elektrik Ort.</label><input id="cElek" type="number" step="0.01" value="0.06" oninput="hesaplaMaliyet()" class="admin-only" /></div>
           
