@@ -146,6 +146,9 @@ button.dark{background:#1e293b}
 </div>
 
 <script>
+window.onerror = function(msg, src, line) {
+  alert("JS Hatası (Satır " + line + "): " + msg);
+};
 const K="AIzaSyBe3cqFXoH7vTInwF0oMbQo7gbUsGla-ps";
 const P="horasan-halk-ekmek";
 const ADM="ahmetgokhanakkol@gmail"+".com";
