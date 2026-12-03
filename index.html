@@ -26,8 +26,8 @@ button.green{background:#16a34a;margin-top:8px}
 button.dark{background:#1e293b}
 .header{background:#d97706;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
 .header button{width:auto;padding:6px 12px;font-size:12px;background:#92400e}
-.nav{display:flex;background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:52px;z-index:10}
-.nav button{flex:1;background:none;color:#64748b;border-radius:0;padding:12px 4px;font-size:12px;border-bottom:3px solid transparent}
+.nav{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:52px;z-index:10}
+.nav button{flex:1;min-width:86px;white-space:nowrap;background:none;color:#64748b;border-radius:0;padding:12px 6px;font-size:11px;border-bottom:3px solid transparent}
 .nav button.active{color:#b45309;border-bottom-color:#d97706;background:#fffbeb}
 .container{max-width:600px;margin:0 auto;padding:14px}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -41,405 +41,649 @@ button.dark{background:#1e293b}
 </head>
 <body>
 <div id="loginScreen" class="login-wrap">
-  <div class="card login-card">
-    <div class="logo">🍞</div>
-    <h1 style="font-size:18px;margin:0">HORASAN BELEDİYESİ</h1>
-    <div style="font-size:12px;color:#b45309;font-weight:700;margin:4px 0 20px">HALK EKMEK YÖNETİM SİSTEMİ</div>
-    <label for="emailInput">E-Posta Adresi</label>
-    <input id="emailInput" type="email" inputmode="email" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="ahmetgokhanakkol@gmail.com">
-    <label for="passInput">Şifre</label>
-    <input id="passInput" type="password" autocomplete="current-password" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="••••••">
-    <button id="loginBtn" type="button" onclick="giris()">Giriş Yap</button>
-    <p id="loginError" style="color:#dc2626;font-size:12px;margin-top:10px;font-weight:700" class="hidden"></p>
-  </div>
+<div class="card login-card">
+<div class="logo">🍞</div>
+<h1 style="font-size:18px;margin:0">HORASAN BELEDİYESİ</h1>
+<div style="font-size:12px;color:#b45309;font-weight:700;margin:4px 0 20px">HALK EKMEK YÖNETİM SİSTEMİ</div>
+<label for="emailInput">E-Posta Adresi</label>
+<input id="emailInput" type="email" inputmode="email" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="ahmetgokhanakkol@gmail.com">
+<label for="passInput">Şifre</label>
+<input id="passInput" type="password" autocomplete="current-password" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="••••••">
+<button id="loginBtn" type="button" onclick="giris()">Giriş Yap</button>
+<p id="loginError" style="color:#dc2626;font-size:12px;margin-top:10px;font-weight:700" class="hidden"></p>
+</div>
 </div>
 
 <div id="appScreen" class="hidden">
-  <div class="header">
-    <div><div style="font-weight:700;font-size:15px">Horasan Halk Ekmek</div><div id="userBadge" style="font-size:11px"></div></div>
-    <button type="button" onclick="cikis()">Çıkış</button>
-  </div>
-  <div class="nav">
-    <button id="tab-satis" class="active" type="button" onclick="sekme('satis')">15 Büfe Satış</button>
-    <button id="tab-rapor" type="button" onclick="sekme('rapor')">Tarih Raporu</button>
-    <button id="tab-stok" type="button" onclick="sekme('stok')">Stok Takip</button>
-    <button id="tab-maliyet" type="button" onclick="sekme('maliyet')">Aylık İcmal</button>
-  </div>
-  <div class="container">
-    <div id="sec-satis" class="card">
-      <div class="grid-2">
-        <div><label>Satış Tarihi</label><input id="satisTarih" type="date" onchange="satisYukle()"></div>
-        <div><label>Ekmek Fiyatı (TL)</label><input id="ekmekFiyat" type="number" step="0.5" value="10" oninput="hesaplaGunluk()" class="admin-only"></div>
-      </div>
-      <div id="bufeListesi"></div>
-      <div class="ozet-box row-between"><b>Günlük Toplam:</b><b id="gunlukOzet" style="color:#b45309">0 Adet / 0.00 TL</b></div>
-      <button type="button" onclick="satisKaydet()" class="admin-only">Günlük Satışları Kaydet</button>
-    </div>
+<div class="header">
+<div><div style="font-weight:700;font-size:15px">Horasan Halk Ekmek</div><div id="userBadge" style="font-size:11px"></div></div>
+<button type="button" onclick="cikis()">Çıkış</button>
+</div>
+<div class="nav">
+<button id="tab-satis" class="active" type="button" onclick="sekme('satis')">15 Büfe Satış</button>
+<button id="tab-iade" type="button" onclick="sekme('iade')">İade</button>
+<button id="tab-bayat" type="button" onclick="sekme('bayat')">Bayat Ekmek</button>
+<button id="tab-fire" type="button" onclick="sekme('fire')">Fire</button>
+<button id="tab-rapor" type="button" onclick="sekme('rapor')">Tarih Raporu</button>
+<button id="tab-stok" type="button" onclick="sekme('stok')">Stok Takip</button>
+<button id="tab-maliyet" type="button" onclick="sekme('maliyet')">Aylık İcmal</button>
+</div>
+<div class="container">
+<div id="sec-satis" class="card">
+<div class="grid-2">
+<div><label>Satış Tarihi</label><input id="satisTarih" type="date" onchange="tarihDegisti()"></div>
+<div><label>Ekmek Fiyatı (TL)</label><input id="ekmekFiyat" type="number" step="0.5" value="10" oninput="hesaplaGunluk()" class="admin-only"></div>
+</div>
+<div id="bufeListesi"></div>
+<div class="ozet-box row-between"><b>Günlük Toplam:</b><b id="gunlukOzet" style="color:#b45309">0 Adet / 0.00 TL</b></div>
+<button type="button" onclick="satisKaydet()" class="admin-only">Günlük Satışları Kaydet</button>
+</div>
 
-    <div id="sec-rapor" class="card hidden">
-      <h3 style="margin-top:0;font-size:15px">İki Tarih Arası Satış Sorgulama</h3>
-            <div class="grid-2">
-        <div><label>Başlangıç</label><input id="raporBas" type="date"></div>
-        <div><label>Bitiş</label><input id="raporBit" type="date"></div>
-      </div>
-      <button type="button" onclick="raporGetir()" class="dark">Satışları Hesapla</button>
-      <div class="ozet-box" style="text-align:center;background:#ecfdf5;border-color:#a7f3d0">
-        <div style="font-size:12px;color:#047857">Seçilen Tarihler Arası Toplam</div>
-        <div id="raporAdet" style="font-size:16px;font-weight:700;margin:4px 0">0 Adet Ekmek</div>
-        <div id="raporTutar" style="font-size:22px;font-weight:800;color:#065f46">0.00 TL</div>
-      </div>
-      <div id="raporDetayListe"></div>
-      <button type="button" onclick="indirSatis()" class="green">📊 Satış Raporunu Excel İndir</button>
-    </div>
+<div id="sec-iade" class="card hidden">
+<h3 style="margin-top:0;font-size:15px">15 Büfe Günlük İade Girişi</h3>
+<div class="grid-2">
+<div><label>İşlem Tarihi</label><input id="iadeTarih" type="date" onchange="tarihDegisti('iadeTarih')"></div>
+<div><label>Birim Fiyat (TL)</label><input id="iadeFiyat" type="number" step="0.5" value="10" oninput="hesaplaKalem('iade')" class="admin-only"></div>
+</div>
+<div id="iadeListesi"></div>
+<div class="ozet-box row-between"><b>Günlük İade Toplamı:</b><b id="iadeOzet" style="color:#b45309">0 Adet / 0.00 TL</b></div>
+<button type="button" onclick="kalemKaydet('iade')" class="admin-only">İade Verilerini Kaydet</button>
+</div>
 
-    <div id="sec-stok" class="hidden">
-      <div class="card admin-only">
-        <h3 style="margin-top:0;font-size:15px">Günlük Malzeme Giriş / Çıkış</h3>
-        <div class="grid-2">
-          <div><label>Tarih</label><input id="stokTarih" type="date"></div>
-          <div><label>Malzeme</label><select id="stokMalzeme"><option>Un (Çuval)</option><option>Maya (Kg)</option><option>Tuz (Kg)</option><option>Katkı (Kg)</option></select></div>
-        </div>
-        <div class="grid-2">
-          <div><label>İşlem</label><select id="stokIslem"><option value="Giriş">Depoya Giriş (+)</option><option value="Çıkış">Üretime Çıkış (-)</option></select></div>
-          <div><label>Miktar</label><input id="stokMiktar" type="number" step="0.1" placeholder="0"></div>
-        </div>
-        <button type="button" onclick="stokKaydet()">Stok Hareketini İşle</button>
-      </div>
-      <div class="card">
-        <h3 style="margin-top:0;font-size:15px">Güncel Kalan Stok Durumu</h3>
-        <div id="kalanStokKartlari" class="grid-2" style="margin-bottom:12px"></div>
-        <button type="button" onclick="indirStok()" class="green">📊 Stok Raporunu Excel İndir</button>
-        <h4 style="font-size:12px;color:#64748b;margin-bottom:6px">Son Hareketler</h4>
-        <div id="stokGecmisListe"></div>
-      </div>
-    </div>
+<div id="sec-bayat" class="card hidden">
+<h3 style="margin-top:0;font-size:15px">15 Büfe Günlük Bayat Ekmek Girişi</h3>
+<div class="grid-2">
+<div><label>İşlem Tarihi</label><input id="bayatTarih" type="date" onchange="tarihDegisti('bayatTarih')"></div>
+<div><label>Birim Fiyat (TL)</label><input id="bayatFiyat" type="number" step="0.5" value="10" oninput="hesaplaKalem('bayat')" class="admin-only"></div>
+</div>
+<div id="bayatListesi"></div>
+<div class="ozet-box row-between"><b>Günlük Bayat Ekmek:</b><b id="bayatOzet" style="color:#b45309">0 Adet / 0.00 TL</b></div>
+<button type="button" onclick="kalemKaydet('bayat')" class="admin-only">Bayat Ekmek Verilerini Kaydet</button>
+</div>
 
-    <div id="sec-maliyet" class="card hidden">
-      <div class="row-between" style="align-items:center;margin-bottom:10px">
-        <b style="font-size:14px">AYLIK İCMAL & MALİYET</b>
-        <input id="icmalAy" type="month" style="width:auto;margin:0;padding:6px">
-      </div>
-      <div class="grid-2">
-        <div><label>Üretim Miktarı</label><input id="mUretim" type="number" value="7734" oninput="hesaplaMaliyet()" class="admin-only"></div>
-        <div><label>Fire (Adet)</label><input id="mFire" type="number" value="60" oninput="hesaplaMaliyet()" class="admin-only"></div>
-        <div><label>Kullanılan Un (Çuval)</label><input id="mCuval" type="number" value="26" oninput="hesaplaMaliyet()" class="admin-only"></div>
-        <div><label>Satış Fiyatı (TL)</label><input id="mSatisFiyat" type="number" step="0.5" value="10" oninput="hesaplaMaliyet()" class="admin-only"></div>
-      </div>
-      <div style="font-size:12px;font-weight:700;color:#b45309;margin:8px 0">1 Birim Ekmek Maliyet Kalemleri (TL)</div>
-      <div class="grid-2">
-        <div><label>Ekmek Un Maliyeti</label><input id="cUn" type="number" step="0.01" value="3.40" oninput="hesaplaMaliyet()" class="admin-only"></div>
-        <div><label>Maya Maliyeti</label><input id="cMaya" type="number" step="0.01" value="1.31" oninput="hesaplaMaliyet()" class="admin-only"></div>
-        <div><label>Katkı Maliyeti</label><input id="cKatki" type="number" step="0.01" value="0.27" oninput="hesaplaMaliyet()" class="admin-only"></div>
-        <div><label>Tuz Maliyeti</label><input id="cTuz" type="number" step="0.01" value="0.02" oninput="hesaplaMaliyet()" class="admin-only"></div>
-        <div><label>Doğalgaz Ort.</label><input id="cGaz" type="number" step="0.01" value="0.43" oninput="hesaplaMaliyet()" class="admin-only"></div>
-        <div><label>Elektrik Ort.</label><input id="cElek" type="number" step="0.01" value="0.06" oninput="hesaplaMaliyet()" class="admin-only"></div>
-        <div><label>Üretim Personeli</label><input id="cPers" type="number" step="0.01" value="4.64" oninput="hesaplaMaliyet()" class="admin-only"></div>
-        <div><label>Bakım Onarım</label><input id="cBakim" type="number" step="0.01" value="0.24" oninput="hesaplaMaliyet()" class="admin-only"></div>
-      </div>
-      <label>Pazarlama & Dağıtım Maliyeti (TL)</label>
-      <input id="cPazarlama" type="number" step="0.01" value="0.00" oninput="hesaplaMaliyet()" class="admin-only">
-      <div id="icmalOzetKutu" class="ozet-box"></div>
-      <button type="button" onclick="maliyetKaydet()" class="admin-only">Aylık İcmali Kaydet</button>
-      <button type="button" onclick="indirIcmal()" class="green">📊 Aylık İcmali Excel İndir</button>
-    </div>
-  </div>
+<div id="sec-fire" class="card hidden">
+<h3 style="margin-top:0;font-size:15px">15 Büfe Günlük Fire Girişi</h3>
+<div class="grid-2">
+<div><label>İşlem Tarihi</label><input id="fireTarih" type="date" onchange="tarihDegisti('fireTarih')"></div>
+<div><label>Birim Fiyat (TL)</label><input id="fireFiyat" type="number" step="0.5" value="10" oninput="hesaplaKalem('fire')" class="admin-only"></div>
+</div>
+<div id="fireListesi"></div>
+<div class="ozet-box row-between"><b>Günlük Fire Toplamı:</b><b id="fireOzet" style="color:#dc2626">0 Adet / 0.00 TL</b></div>
+<button type="button" onclick="kalemKaydet('fire')" class="admin-only">Fire Verilerini Kaydet</button>
+</div>
+
+<div id="sec-rapor" class="card hidden">
+<h3 style="margin-top:0;font-size:15px">İki Tarih Arası Satış, İade, Bayat ve Fire Raporu</h3>
+<div class="grid-2">
+<div><label>Başlangıç</label><input id="raporBas" type="date"></div>
+<div><label>Bitiş</label><input id="raporBit" type="date"></div>
+</div>
+<button type="button" onclick="raporGetir()" class="dark">Satışları Hesapla</button>
+<div class="ozet-box" style="text-align:center;background:#ecfdf5;border-color:#a7f3d0">
+<div style="font-size:12px;color:#047857">Seçilen Tarihler Arası Toplam Satış</div>
+<div id="raporAdet" style="font-size:16px;font-weight:700;margin:4px 0">0 Adet Ekmek</div>
+<div id="raporTutar" style="font-size:22px;font-weight:800;color:#065f46">0.00 TL</div>
+<div id="raporEkOzet" style="font-size:12px;color:#334155;margin-top:6px">İade: 0 | Bayat: 0 | Fire: 0</div>
+</div>
+<div id="raporDetayListe"></div>
+<button type="button" onclick="indirSatis()" class="green">📊 Detaylı Satış, İade, Bayat ve Fire Excel İndir</button>
+</div>
+
+<div id="sec-stok" class="hidden">
+<div class="card admin-only">
+<h3 style="margin-top:0;font-size:15px">Günlük Malzeme Giriş / Çıkış</h3>
+<div class="grid-2">
+<div><label>Tarih</label><input id="stokTarih" type="date"></div>
+<div><label>Malzeme</label><select id="stokMalzeme"><option>Un (Çuval)</option><option>Maya (Kg)</option><option>Tuz (Kg)</option><option>Katkı (Kg)</option></select></div>
+</div>
+<div class="grid-2">
+<div><label>İşlem</label><select id="stokIslem"><option value="Giriş">Depoya Giriş (+)</option><option value="Çıkış">Üretime Çıkış (-)</option></select></div>
+<div><label>Miktar</label><input id="stokMiktar" type="number" step="0.1" placeholder="0"></div>
+</div>
+<button type="button" onclick="stokKaydet()">Stok Hareketini İşle</button>
+</div>
+<div class="card">
+<h3 style="margin-top:0;font-size:15px">Güncel Kalan Stok Durumu</h3>
+<div id="kalanStokKartlari" class="grid-2" style="margin-bottom:12px"></div>
+<button type="button" onclick="indirStok()" class="green">📊 Stok Raporunu Excel İndir</button>
+<h4 style="font-size:12px;color:#64748b;margin-bottom:6px">Son Hareketler</h4>
+<div id="stokGecmisListe"></div>
+</div>
+</div>
+
+<div id="sec-maliyet" class="card hidden">
+<div class="row-between" style="align-items:center;margin-bottom:10px">
+<b style="font-size:14px">AYLIK İCMAL & MALİYET</b>
+<input id="icmalAy" type="month" style="width:auto;margin:0;padding:6px">
+</div>
+<div class="grid-2">
+<div><label>Üretim Miktarı</label><input id="mUretim" type="number" value="7734" oninput="hesaplaMaliyet()" class="admin-only"></div>
+<div><label>Fire (Adet)</label><input id="mFire" type="number" value="60" oninput="hesaplaMaliyet()" class="admin-only"></div>
+<div><label>Kullanılan Un (Çuval)</label><input id="mCuval" type="number" value="26" oninput="hesaplaMaliyet()" class="admin-only"></div>
+<div><label>Satış Fiyatı (TL)</label><input id="mSatisFiyat" type="number" step="0.5" value="10" oninput="hesaplaMaliyet()" class="admin-only"></div>
+</div>
+<div style="font-size:12px;font-weight:700;color:#b45309;margin:8px 0">1 Birim Ekmek Maliyet Kalemleri (TL)</div>
+<div class="grid-2">
+<div><label>Ekmek Un Maliyeti</label><input id="cUn" type="number" step="0.01" value="3.40" oninput="hesaplaMaliyet()" class="admin-only"></div>
+<div><label>Maya Maliyeti</label><input id="cMaya" type="number" step="0.01" value="1.31" oninput="hesaplaMaliyet()" class="admin-only"></div>
+<div><label>Katkı Maliyeti</label><input id="cKatki" type="number" step="0.01" value="0.27" oninput="hesaplaMaliyet()" class="admin-only"></div>
+<div><label>Tuz Maliyeti</label><input id="cTuz" type="number" step="0.01" value="0.02" oninput="hesaplaMaliyet()" class="admin-only"></div>
+<div><label>Doğalgaz Ort.</label><input id="cGaz" type="number" step="0.01" value="0.43" oninput="hesaplaMaliyet()" class="admin-only"></div>
+<div><label>Elektrik Ort.</label><input id="cElek" type="number" step="0.01" value="0.06" oninput="hesaplaMaliyet()" class="admin-only"></div>
+<div><label>Üretim Personeli</label><input id="cPers" type="number" step="0.01" value="4.64" oninput="hesaplaMaliyet()" class="admin-only"></div>
+<div><label>Bakım Onarım</label><input id="cBakim" type="number" step="0.01" value="0.24" oninput="hesaplaMaliyet()" class="admin-only"></div>
+</div>
+<label>Pazarlama & Dağıtım Maliyeti (TL)</label>
+<input id="cPazarlama" type="number" step="0.01" value="0.00" oninput="hesaplaMaliyet()" class="admin-only">
+<div id="icmalOzetKutu" class="ozet-box"></div>
+<button type="button" onclick="maliyetKaydet()" class="admin-only">Aylık İcmali Kaydet</button>
+<button type="button" onclick="indirIcmal()" class="green">📊 Aylık İcmali Excel İndir</button>
+</div>
+</div>
 </div>
 
 <script>
-window.onerror = function(msg, src, line) {
-  alert("JS Hatası (Satır " + line + "): " + msg);
-};
 const K="AIzaSyBe3cqFXoH7vTInwF0oMbQo7gbUsGla-ps";
 const P="horasan-halk-ekmek";
-const ADM="ahmetgokhanakkol@gmail"+".com";
+const ADM=["ahmetgokhanakkol@gmail.com","enes254025@gmail.com"];
 const G="googleapis"+".com";
 const A_URL="https:"+"//identitytoolkit."+G+"/v1/accounts:signInWithPassword?key="+K;
 const D_URL="https:"+"//firestore."+G+"/v1/projects/"+P+"/databases/(default)/documents";
-let isAdmin=false,raporCSV="",stokCSV="",userToken="";
+let isAdmin=false,raporCSV="",stokCSV="",userToken="",sonRaporSatirlari=[];
 
 const bugun=new Date().toISOString().substring(0,10);
-document.getElementById("satisTarih").value=bugun;
+["satisTarih","iadeTarih","bayatTarih","fireTarih"].forEach(id=>{
+document.getElementById(id).value=bugun;
+});
 document.getElementById("raporBas").value=bugun.substring(0,8)+"01";
 document.getElementById("raporBit").value=bugun;
 document.getElementById("stokTarih").value=bugun;
 document.getElementById("icmalAy").value=bugun.substring(0,7);
 
-const bl=document.getElementById("bufeListesi");
+function listeOlustur(kutuId, prefix, ozetFn){
+const bl=document.getElementById(kutuId);
+bl.innerHTML="";
 for(let i=1;i<=15;i++){
-  const d=document.createElement("div");
-  d.className="bufe-row";
-  d.innerHTML='<span style="font-size:13px;font-weight:600">'+i+'. Halk Ekmek Büfesi</span><input type="number" id="bufe_'+i+'" value="0" min="0" oninput="hesaplaGunluk()" class="admin-only">';
-  bl.appendChild(d);
+const d=document.createElement("div");
+d.className="bufe-row";
+d.innerHTML='<span style="font-size:13px;font-weight:600">'+i+'. Halk Ekmek Büfesi</span><input type="number" id="'+prefix+'_'+i+'" value="0" min="0" oninput="'+ozetFn+'" class="admin-only">';
+bl.appendChild(d);
+}
 }
 
+listeOlustur("bufeListesi","bufe","hesaplaGunluk()");
+listeOlustur("iadeListesi","iade","hesaplaKalem('iade')");
+listeOlustur("bayatListesi","bayat","hesaplaKalem('bayat')");
+listeOlustur("fireListesi","fire","hesaplaKalem('fire')");
+
 function authHeaders(){
-  const h={"Content-Type":"application/json"};
-  if(userToken)h["Authorization"]="Bearer "+userToken;
-  return h;
+const h={"Content-Type":"application/json"};
+if(userToken)h["Authorization"]="Bearer "+userToken;
+return h;
 }
 
 function hesaplaGunluk(){
-  let t=0;
-  for(let i=1;i<=15;i++)t+=Number(document.getElementById("bufe_"+i).value||0);
-  const f=Number(document.getElementById("ekmekFiyat").value||0);
-  document.getElementById("gunlukOzet").innerText=t+" Adet / "+(t*f).toFixed(2)+" TL";
+let t=0;
+for(let i=1;i<=15;i++)t+=Number(document.getElementById("bufe_"+i).value||0);
+const f=Number(document.getElementById("ekmekFiyat").value||0);
+document.getElementById("gunlukOzet").innerText=t+" Adet / "+(t*f).toFixed(2)+" TL";
+}
+
+function hesaplaKalem(tur){
+let t=0;
+for(let i=1;i<=15;i++)t+=Number(document.getElementById(tur+"_"+i).value||0);
+const f=Number(document.getElementById(tur+"Fiyat").value||0);
+const etiket=tur==="iade"?"Günlük İade Toplamı: ":tur==="bayat"?"Günlük Bayat Ekmek: ":"Günlük Fire Toplamı: ";
+document.getElementById(tur+"Ozet").innerText=t+" Adet / "+(t*f).toFixed(2)+" TL";
+return {adet:t,tutar:t*f,etiket};
+}
+function tarihDegisti(kaynakId){
+if(kaynakId){
+const secili=document.getElementById(kaynakId).value;
+["satisTarih","iadeTarih","bayatTarih","fireTarih"].forEach(id=>{
+document.getElementById(id).value=secili;
+});
+}
+satisYukle();
 }
 
 async function giris(){
-  const btn=document.getElementById("loginBtn"),err=document.getElementById("loginError");
-  err.classList.add("hidden");
-  btn.innerText="Bağlanıyor...";
-  const em=document.getElementById("emailInput").value.trim();
-  const pw=document.getElementById("passInput").value.trim();
-  try{
-    const r=await fetch(A_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em,password:pw,returnSecureToken:true})});
-    const d=await r.json();
-    if(!r.ok)throw new Error(d.error?d.error.message:"Hatalı giriş");
-    userToken=d.idToken||"";
-    document.getElementById("loginScreen").classList.add("hidden");
-    document.getElementById("appScreen").classList.remove("hidden");
-    isAdmin=(em.toLowerCase()===ADM.toLowerCase());
-    document.getElementById("userBadge").innerText=em+(isAdmin?" (Admin)":" (Kullanıcı)");
-    document.querySelectorAll(".admin-only").forEach(el=>{
-      if(!isAdmin){if(el.tagName==="INPUT"||el.tagName==="SELECT")el.disabled=true;else el.style.display="none";}
-    });
-    await satisYukle();
-    await stokYukle();
-    hesaplaMaliyet();
-  }catch(e){
-    err.innerText="Hata: "+e.message;
-    err.classList.remove("hidden");
-  }
-  btn.innerText="Giriş Yap";
+const btn=document.getElementById("loginBtn"),err=document.getElementById("loginError");
+err.classList.add("hidden");
+btn.innerText="Bağlanıyor...";
+const em=document.getElementById("emailInput").value.trim();
+const pw=document.getElementById("passInput").value.trim();
+try{
+const r=await fetch(A_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em,password:pw,returnSecureToken:true})});
+const d=await r.json();
+if(!r.ok)throw new Error(d.error?d.error.message:"Hatalı giriş");
+userToken=d.idToken||"";
+document.getElementById("loginScreen").classList.add("hidden");
+document.getElementById("appScreen").classList.remove("hidden");
+isAdmin=ADM.map(x=>x.toLowerCase()).includes(em.toLowerCase());
+document.getElementById("userBadge").innerText=em+(isAdmin?" (Admin)":" (Kullanıcı)");
+document.querySelectorAll(".admin-only").forEach(el=>{
+if(!isAdmin){if(el.tagName==="INPUT"||el.tagName==="SELECT")el.disabled=true;else el.style.display="none";}
+else{if(el.tagName==="INPUT"||el.tagName==="SELECT")el.disabled=false;else el.style.display="";}
+});
+await satisYukle();
+await stokYukle();
+hesaplaMaliyet();
+}catch(e){
+err.innerText="Hata: "+e.message;
+err.classList.remove("hidden");
+}
+btn.innerText="Giriş Yap";
 }
 
 function cikis(){
-  userToken="";
-  document.getElementById("loginScreen").classList.remove("hidden");
-  document.getElementById("appScreen").classList.add("hidden");
+userToken="";
+document.getElementById("loginScreen").classList.remove("hidden");
+document.getElementById("appScreen").classList.add("hidden");
+}
+
+function haritaDegerleriniYaz(prefix, mapFields){
+for(let i=1;i<=15;i++){
+const k="bufe_"+i;
+const v=Reflect.get(mapFields,k);
+document.getElementById(prefix+"_"+i).value=v?Number(v.integerValue||v.doubleValue||0):0;
+}
 }
 
 async function satisYukle(){
-  const t=document.getElementById("satisTarih").value;
-  for(let i=1;i<=15;i++)document.getElementById("bufe_"+i).value=0;
-  try{
-    const r=await fetch(D_URL+"/gunluk_satislar/"+t,{headers:authHeaders()});
-    if(r.ok){
-      const docu=await r.json(),f=docu.fields||{};
-      if(f.fiyat)document.getElementById("ekmekFiyat").value=Number(f.fiyat.doubleValue||f.fiyat.integerValue||10);
-      const bm=f.bufeler&&f.bufeler.mapValue&&f.bufeler.mapValue.fields?f.bufeler.mapValue.fields:{};
-      for(let i=1;i<=15;i++){
-        const k="bufe_"+i;
-        const v=Reflect.get(bm,k);
-        document.getElementById(k).value=v?Number(v.integerValue||v.doubleValue||0):0;
-      }
-    }
-  }catch(e){}
-  hesaplaGunluk();
+const t=document.getElementById("satisTarih").value;
+for(let i=1;i<=15;i++){
+document.getElementById("bufe_"+i).value=0;
+document.getElementById("iade_"+i).value=0;
+document.getElementById("bayat_"+i).value=0;
+document.getElementById("fire_"+i).value=0;
+}
+try{
+const r=await fetch(D_URL+"/gunluk_satislar/"+t,{headers:authHeaders()});
+if(r.ok){
+const docu=await r.json(),f=docu.fields||{};
+const fiyatDegeri=f.fiyat?Number(f.fiyat.doubleValue||f.fiyat.integerValue||10):10;
+document.getElementById("ekmekFiyat").value=fiyatDegeri;
+document.getElementById("iadeFiyat").value=fiyatDegeri;
+document.getElementById("bayatFiyat").value=fiyatDegeri;
+document.getElementById("fireFiyat").value=fiyatDegeri;
+
+const bm=f.bufeler&&f.bufeler.mapValue&&f.bufeler.mapValue.fields?f.bufeler.mapValue.fields:{};
+const im=f.iadeler&&f.iadeler.mapValue&&f.iadeler.mapValue.fields?f.iadeler.mapValue.fields:{};
+const baym=f.bayatlar&&f.bayatlar.mapValue&&f.bayatlar.mapValue.fields?f.bayatlar.mapValue.fields:{};
+const fm=f.fireler&&f.fireler.mapValue&&f.fireler.mapValue.fields?f.fireler.mapValue.fields:{};
+
+haritaDegerleriniYaz("bufe",bm);
+haritaDegerleriniYaz("iade",im);
+haritaDegerleriniYaz("bayat",baym);
+haritaDegerleriniYaz("fire",fm);
+}
+}catch(e){}
+hesaplaGunluk();
+hesaplaKalem("iade");
+hesaplaKalem("bayat");
+hesaplaKalem("fire");
+}
+
+function kalemHaritasiOlustur(prefix){
+let bf={},top=0;
+for(let i=1;i<=15;i++){
+const a=Number(document.getElementById(prefix+"_"+i).value||0);
+Reflect.set(bf,"bufe_"+i,{integerValue:String(a)});
+top+=a;
+}
+return {map:bf,toplam:top};
+}
+async function gunlukBelgeYaz(tarih){
+const f=Number(document.getElementById("ekmekFiyat").value||0);
+const s=kalemHaritasiOlustur("bufe");
+const ia=kalemHaritasiOlustur("iade");
+const ba=kalemHaritasiOlustur("bayat");
+const fi=kalemHaritasiOlustur("fire");
+
+const r=await fetch(D_URL+"/gunluk_satislar/"+tarih,{
+method:"PATCH",
+headers:authHeaders(),
+body:JSON.stringify({
+fields:{
+tarih:{stringValue:tarih},
+fiyat:{doubleValue:f},
+toplamAdet:{integerValue:String(s.toplam)},
+toplamTutar:{doubleValue:s.toplam*f},
+toplamIade:{integerValue:String(ia.toplam)},
+toplamBayat:{integerValue:String(ba.toplam)},
+toplamFire:{integerValue:String(fi.toplam)},
+bufeler:{mapValue:{fields:s.map}},
+iadeler:{mapValue:{fields:ia.map}},
+bayatlar:{mapValue:{fields:ba.map}},
+fireler:{mapValue:{fields:fi.map}}
+}
+})
+});
+if(!r.ok){
+const err=await r.json();
+throw new Error(err.error?err.error.message:r.status);
+}
 }
 
 async function satisKaydet(){
-  const t=document.getElementById("satisTarih").value;
-  const f=Number(document.getElementById("ekmekFiyat").value||0);
-  let bf={},top=0;
-  for(let i=1;i<=15;i++){
-    const a=Number(document.getElementById("bufe_"+i).value||0);
-    Reflect.set(bf,"bufe_"+i,{integerValue:String(a)});
-    top+=a;
-  }
-  const r=await fetch(D_URL+"/gunluk_satislar/"+t,{method:"PATCH",headers:authHeaders(),body:JSON.stringify({fields:{tarih:{stringValue:t},fiyat:{doubleValue:f},toplamAdet:{integerValue:String(top)},toplamTutar:{doubleValue:top*f},bufeler:{mapValue:{fields:bf}}}})});
-  if(!r.ok){
-    const err=await r.json();
-    return alert("❌ Kayıt Hatası: "+(err.error?err.error.message:r.status));
-  }
-  alert("✅ "+t+" tarihli satışlar kaydedildi!");
+const t=document.getElementById("satisTarih").value;
+try{
+await gunlukBelgeYaz(t);
+alert("✅ "+t+" tarihli satışlar kaydedildi!");
+}catch(e){
+alert("❌ Kayıt Hatası: "+e.message);
+}
+}
+
+async function kalemKaydet(tur){
+const tarihId=tur==="iade"?"iadeTarih":tur==="bayat"?"bayatTarih":"fireTarih";
+const fiyatId=tur==="iade"?"iadeFiyat":tur==="bayat"?"bayatFiyat":"fireFiyat";
+const baslik=tur==="iade"?"İade":tur==="bayat"?"Bayat ekmek":"Fire";
+const t=document.getElementById(tarihId).value;
+document.getElementById("satisTarih").value=t;
+document.getElementById("ekmekFiyat").value=document.getElementById(fiyatId).value;
+try{
+await gunlukBelgeYaz(t);
+alert("✅ "+t+" tarihli "+baslik.toLowerCase()+" verileri kaydedildi!");
+}catch(e){
+alert("❌ Kayıt Hatası: "+e.message);
+}
+}
+
+function haritaDegerAl(mapFields, idx){
+if(!mapFields)return 0;
+const v=Reflect.get(mapFields,"bufe_"+idx);
+return v?Number(v.integerValue||v.doubleValue||0):0;
 }
 
 async function raporGetir(){
-  const bas=document.getElementById("raporBas").value,bit=document.getElementById("raporBit").value;
-  const r=await fetch(D_URL+"/gunluk_satislar?pageSize=1000",{headers:authHeaders()}),j=await r.json();
-  let ta=0,tt=0;raporCSV="Tarih;Birim Fiyat;Toplam Adet;Toplam Ciro\n";
-  const l=document.getElementById("raporDetayListe");l.innerHTML="";
-  (j.documents||[]).forEach(docu=>{
-    const f=docu.fields||{},t=f.tarih?f.tarih.stringValue:"";
-    if(t>=bas&&t<=bit){
-      const a=Number(f.toplamAdet?(f.toplamAdet.integerValue||f.toplamAdet.doubleValue):0);
-      const u=Number(f.toplamTutar?(f.toplamTutar.doubleValue||f.toplamTutar.integerValue):0);
-      const fi=Number(f.fiyat?(f.fiyat.doubleValue||f.fiyat.integerValue):0);
-      ta+=a;tt+=u;raporCSV+=t+";"+fi+";"+a+";"+u.toFixed(2)+"\n";
-      l.innerHTML+='<div class="list-item"><span>'+t+'</span><b>'+a+' Adet - '+u.toFixed(2)+' TL</b></div>';
-    }
-  });
-  document.getElementById("raporAdet").innerText=ta+" Adet Ekmek";
-  document.getElementById("raporTutar").innerText=tt.toFixed(2)+" TL";
+const bas=document.getElementById("raporBas").value,bit=document.getElementById("raporBit").value;
+const r=await fetch(D_URL+"/gunluk_satislar?pageSize=1000",{headers:authHeaders()}),j=await r.json();
+let ta=0,tt=0,ti=0,tb=0,tf=0;
+sonRaporSatirlari=[];
+const l=document.getElementById("raporDetayListe");l.innerHTML="";
+
+const belgeler=(j.documents||[]).slice().sort((a,b)=>{
+const ta1=(a.fields&&a.fields.tarih&&a.fields.tarih.stringValue)||"";
+const tb1=(b.fields&&b.fields.tarih&&b.fields.tarih.stringValue)||"";
+return ta1.localeCompare(tb1);
+});
+
+belgeler.forEach(docu=>{
+const f=docu.fields||{},t=f.tarih?f.tarih.stringValue:"";
+if(t>=bas&&t<=bit){
+const fi=Number(f.fiyat?(f.fiyat.doubleValue||f.fiyat.integerValue):10);
+const bm=f.bufeler&&f.bufeler.mapValue&&f.bufeler.mapValue.fields?f.bufeler.mapValue.fields:{};
+const im=f.iadeler&&f.iadeler.mapValue&&f.iadeler.mapValue.fields?f.iadeler.mapValue.fields:{};
+const baym=f.bayatlar&&f.bayatlar.mapValue&&f.bayatlar.mapValue.fields?f.bayatlar.mapValue.fields:{};
+const fm=f.fireler&&f.fireler.mapValue&&f.fireler.mapValue.fields?f.fireler.mapValue.fields:{};
+let gunSatisAdet=0,gunIadeAdet=0,gunBayatAdet=0,gunFireAdet=0;
+const bufeDetaylari=[];
+for(let i=1;i<=15;i++){
+const sAdet=haritaDegerAl(bm,i);
+const iAdet=haritaDegerAl(im,i);
+const bAdet=haritaDegerAl(baym,i);
+const fAdet=haritaDegerAl(fm,i);
+gunSatisAdet+=sAdet;
+gunIadeAdet+=iAdet;
+gunBayatAdet+=bAdet;
+gunFireAdet+=fAdet;
+bufeDetaylari.push({
+bufeNo:i,
+bufeAdi:i+". Halk Ekmek Büfesi",
+satisAdet:sAdet,
+satisTutar:sAdet*fi,
+iadeAdet:iAdet,
+bayatAdet:bAdet,
+fireAdet:fAdet
+});
+}
+
+if(gunSatisAdet===0 && f.toplamAdet){
+gunSatisAdet=Number(f.toplamAdet.integerValue||f.toplamAdet.doubleValue||0);
+}
+if(gunIadeAdet===0 && f.toplamIade){
+gunIadeAdet=Number(f.toplamIade.integerValue||f.toplamIade.doubleValue||0);
+}
+if(gunBayatAdet===0 && f.toplamBayat){
+gunBayatAdet=Number(f.toplamBayat.integerValue||f.toplamBayat.doubleValue||0);
+}
+if(gunFireAdet===0 && f.toplamFire){
+gunFireAdet=Number(f.toplamFire.integerValue||f.toplamFire.doubleValue||0);
+}
+
+const gunTutar=gunSatisAdet*fi;
+ta+=gunSatisAdet;
+tt+=gunTutar;
+ti+=gunIadeAdet;
+tb+=gunBayatAdet;
+tf+=gunFireAdet;
+
+sonRaporSatirlari.push({
+tarih:t,
+fiyat:fi,
+satisAdet:gunSatisAdet,
+satisTutar:gunTutar,
+iadeAdet:gunIadeAdet,
+bayatAdet:gunBayatAdet,
+fireAdet:gunFireAdet,
+bufeler:bufeDetaylari
+});
+
+l.innerHTML+='<div class="list-item"><span><b>'+t+'</b><br><small style="color:#64748b">İade: '+gunIadeAdet+' | Bayat: '+gunBayatAdet+' | Fire: '+gunFireAdet+'</small></span><b style="text-align:right">'+gunSatisAdet+' Adet<br>'+gunTutar.toFixed(2)+' TL</b></div>';
+}
+});
+document.getElementById("raporAdet").innerText=ta+" Adet Ekmek";
+document.getElementById("raporTutar").innerText=tt.toFixed(2)+" TL";
+document.getElementById("raporEkOzet").innerText="Toplam İade: "+ti+" Adet | Toplam Bayat: "+tb+" Adet | Toplam Fire: "+tf+" Adet";
 }
 
 async function stokKaydet(){
-  const t=document.getElementById("stokTarih").value;
-  const m=document.getElementById("stokMalzeme").value;
-  const isl=document.getElementById("stokIslem").value;
-  const mik=Number(document.getElementById("stokMiktar").value||0);
-  if(mik<=0)return alert("Lütfen 0'dan büyük bir miktar girin.");
+const t=document.getElementById("stokTarih").value;
+const m=document.getElementById("stokMalzeme").value;
+const isl=document.getElementById("stokIslem").value;
+const mik=Number(document.getElementById("stokMiktar").value||0);
+if(mik<=0)return alert("Lütfen 0'dan büyük bir miktar girin.");
 
-  try{
-    const r=await fetch(D_URL+"/stok_hareketleri",{
-      method:"POST",
-      headers:authHeaders(),
-      body:JSON.stringify({
-        fields:{
-          tarih:{stringValue:t},
-          malzeme:{stringValue:m},
-          islem:{stringValue:isl},
-          miktar:{doubleValue:mik},
-          netMiktar:{doubleValue:isl==="Giriş"?mik:-mik}
-        }
-      })
-    });
+try{
+const r=await fetch(D_URL+"/stok_hareketleri",{
+method:"POST",
+headers:authHeaders(),
+body:JSON.stringify({
+fields:{
+tarih:{stringValue:t},
+malzeme:{stringValue:m},
+islem:{stringValue:isl},
+miktar:{doubleValue:mik},
+netMiktar:{doubleValue:isl==="Giriş"?mik:-mik}
+}
+})
+});
 
-    if(!r.ok){
-      const errData=await r.json();
-      throw new Error(errData.error?errData.error.message:"Sunucu hatası ("+r.status+")");
-    }
+if(!r.ok){
+const errData=await r.json();
+throw new Error(errData.error?errData.error.message:"Sunucu hatası ("+r.status+")");
+}
 
-    document.getElementById("stokMiktar").value="";
-    await stokYukle();
-    alert("✅ Stok güncellendi!");
-  }catch(e){
-    alert("❌ Stok kaydedilemedi: "+e.message);
-  }
+document.getElementById("stokMiktar").value="";
+await stokYukle();
+alert("✅ Stok güncellendi!");
+}catch(e){
+alert("❌ Stok kaydedilemedi: "+e.message);
+}
 }
 
 async function stokYukle(){
-  try{
-    const r=await fetch(D_URL+"/stok_hareketleri?pageSize=1000",{headers:authHeaders()});
-    const j=await r.json();
-    if(!r.ok){
-      throw new Error(j.error?j.error.message:"Stok okunamadı ("+r.status+")");
-    }
-    let un=0,maya=0,tuz=0,katki=0;
-    const kayitlar=[];
-    const g=document.getElementById("stokGecmisListe");
-    g.innerHTML="";
+try{
+const r=await fetch(D_URL+"/stok_hareketleri?pageSize=1000",{headers:authHeaders()});
+const j=await r.json();
+if(!r.ok){
+throw new Error(j.error?j.error.message:"Stok okunamadı ("+r.status+")");
+}
+let un=0,maya=0,tuz=0,katki=0;
+const kayitlar=[];
+const g=document.getElementById("stokGecmisListe");
+g.innerHTML="";
 
-    (j.documents||[]).forEach(docu=>{
-      const f=docu.fields||{};
-      const t=f.tarih?f.tarih.stringValue:"";
-      const m=f.malzeme?f.malzeme.stringValue:"";
-      const isl=f.islem?f.islem.stringValue:"";
-      const mik=Number(f.miktar?(f.miktar.doubleValue||f.miktar.integerValue):0);
-      const net=Number(f.netMiktar?(f.netMiktar.doubleValue||f.netMiktar.integerValue):0);
+(j.documents||[]).forEach(docu=>{
+const f=docu.fields||{};
+const t=f.tarih?f.tarih.stringValue:"";
+const m=f.malzeme?f.malzeme.stringValue:"";
+const isl=f.islem?f.islem.stringValue:"";
+const mik=Number(f.miktar?(f.miktar.doubleValue||f.miktar.integerValue):0);
+const net=Number(f.netMiktar?(f.netMiktar.doubleValue||f.netMiktar.integerValue):0);
 
-      if(m==="Un (Çuval)")un+=net;
-      if(m==="Maya (Kg)")maya+=net;
-      if(m==="Tuz (Kg)")tuz+=net;
-      if(m==="Katkı (Kg)")katki+=net;
+if(m==="Un (Çuval)")un+=net;
+if(m==="Maya (Kg)")maya+=net;
+if(m==="Tuz (Kg)")tuz+=net;
+if(m==="Katkı (Kg)")katki+=net;
 
-      kayitlar.push({t,m,isl,mik,net});
-    });
-        kayitlar.sort((a,b)=>a.t.localeCompare(b.t));
+kayitlar.push({t,m,isl,mik,net});
+});
 
-    let tabloSatirlari="";
-    kayitlar.forEach(k=>{
-      tabloSatirlari+="<tr><td>"+k.t+"</td><td>"+k.m+"</td><td>"+k.isl+"</td><td>"+String(k.mik).replace(".",",")+"</td><td>"+String(k.net).replace(".",",")+"</td></tr>";
-      g.innerHTML+='<div class="list-item"><span>'+k.t+' - '+k.m+'</span><b style="color:'+(k.isl==="Giriş"?"#16a34a":"#dc2626")+'">'+k.isl+': '+k.mik+'</b></div>';
-    });
+kayitlar.sort((a,b)=>a.t.localeCompare(b.t));
 
-    stokCSV="<tr><th colspan='5' style='background:#d97706;color:#fff'>HORASAN BELEDİYESİ HALK EKMEK - STOK HAREKETLERİ</th></tr>"+
-            "<tr><th>Tarih</th><th>Malzeme</th><th>İşlem Türü</th><th>Miktar</th><th>Net Etki</th></tr>"+
-            tabloSatirlari+
-            "<tr><td colspan='5'></td></tr>"+
-            "<tr><th colspan='2' style='background:#f1f5f9'>GÜNCEL KALAN STOK ÖZETİ</th><th style='background:#f1f5f9'>Kalan Miktar</th><td colspan='2'></td></tr>"+
-            "<tr><td colspan='2'>Un (Çuval)</td><td><b>"+un.toFixed(2).replace(".",",")+"</b></td><td colspan='2'></td></tr>"+
-            "<tr><td colspan='2'>Maya (Kg)</td><td><b>"+maya.toFixed(2).replace(".",",")+"</b></td><td colspan='2'></td></tr>"+
-            "<tr><td colspan='2'>Tuz (Kg)</td><td><b>"+tuz.toFixed(2).replace(".",",")+"</b></td><td colspan='2'></td></tr>"+
-            "<tr><td colspan='2'>Katkı (Kg)</td><td><b>"+katki.toFixed(2).replace(".",",")+"</b></td><td colspan='2'></td></tr>";
+let tabloSatirlari="";
+kayitlar.forEach(k=>{
+tabloSatirlari+="<tr><td>"+k.t+"</td><td>"+k.m+"</td><td>"+k.isl+"</td><td>"+String(k.mik).replace(".",",")+"</td><td>"+String(k.net).replace(".",",")+"</td></tr>";
+g.innerHTML+='<div class="list-item"><span>'+k.t+' - '+k.m+'</span><b style="color:'+(k.isl==="Giriş"?"#16a34a":"#dc2626")+'">'+k.isl+': '+k.mik+'</b></div>';
+});
 
-    document.getElementById("kalanStokKartlari").innerHTML=
-      '<div class="stok-card"><div style="font-size:11px;color:#64748b">Un (Çuval)</div><div style="font-size:16px;font-weight:800">'+un.toFixed(2)+'</div></div>'+
-      '<div class="stok-card"><div style="font-size:11px;color:#64748b">Maya (Kg)</div><div style="font-size:16px;font-weight:800">'+maya.toFixed(2)+'</div></div>'+
-      '<div class="stok-card"><div style="font-size:11px;color:#64748b">Tuz (Kg)</div><div style="font-size:16px;font-weight:800">'+tuz.toFixed(2)+'</div></div>'+
-      '<div class="stok-card"><div style="font-size:11px;color:#64748b">Katkı (Kg)</div><div style="font-size:16px;font-weight:800">'+katki.toFixed(2)+'</div></div>';
-  }catch(e){
-    document.getElementById("stokGecmisListe").innerHTML='<div style="color:#dc2626;font-size:12px">Hata: '+e.message+'</div>';
-  }
+stokCSV="<tr><th colspan='5' style='background:#d97706;color:#fff'>HORASAN BELEDİYESİ HALK EKMEK - STOK HAREKETLERİ</th></tr>"+
+"<tr><th>Tarih</th><th>Malzeme</th><th>İşlem Türü</th><th>Miktar</th><th>Net Etki</th></tr>"+
+tabloSatirlari+
+"<tr><td colspan='5'></td></tr>"+
+"<tr><th colspan='2' style='background:#f1f5f9'>GÜNCEL KALAN STOK ÖZETİ</th><th style='background:#f1f5f9'>Kalan Miktar</th><td colspan='2'></td></tr>"+
+"<tr><td colspan='2'>Un (Çuval)</td><td><b>"+un.toFixed(2).replace(".",",")+"</b></td><td colspan='2'></td></tr>"+
+"<tr><td colspan='2'>Maya (Kg)</td><td><b>"+maya.toFixed(2).replace(".",",")+"</b></td><td colspan='2'></td></tr>"+
+"<tr><td colspan='2'>Tuz (Kg)</td><td><b>"+tuz.toFixed(2).replace(".",",")+"</b></td><td colspan='2'></td></tr>"+
+"<tr><td colspan='2'>Katkı (Kg)</td><td><b>"+katki.toFixed(2).replace(".",",")+"</b></td><td colspan='2'></td></tr>";
+
+document.getElementById("kalanStokKartlari").innerHTML=
+'<div class="stok-card"><div style="font-size:11px;color:#64748b">Un (Çuval)</div><div style="font-size:16px;font-weight:800">'+un.toFixed(2)+'</div></div>'+
+'<div class="stok-card"><div style="font-size:11px;color:#64748b">Maya (Kg)</div><div style="font-size:16px;font-weight:800">'+maya.toFixed(2)+'</div></div>'+
+'<div class="stok-card"><div style="font-size:11px;color:#64748b">Tuz (Kg)</div><div style="font-size:16px;font-weight:800">'+tuz.toFixed(2)+'</div></div>'+
+'<div class="stok-card"><div style="font-size:11px;color:#64748b">Katkı (Kg)</div><div style="font-size:16px;font-weight:800">'+katki.toFixed(2)+'</div></div>';
+}catch(e){
+document.getElementById("stokGecmisListe").innerHTML='<div style="color:#dc2626;font-size:12px">Hata: '+e.message+'</div>';
+}
 }
 
 function hesaplaMaliyet(){
-  const u=Number(document.getElementById("mUretim").value||0),fi=Number(document.getElementById("mFire").value||0),c=Number(document.getElementById("mCuval").value||1),sf=Number(document.getElementById("mSatisFiyat").value||0),sat=u-fi,ciro=sat*sf;
-  const bm=Number(document.getElementById("cUn").value||0)+Number(document.getElementById("cMaya").value||0)+Number(document.getElementById("cKatki").value||0)+Number(document.getElementById("cTuz").value||0)+Number(document.getElementById("cGaz").value||0)+Number(document.getElementById("cElek").value||0)+Number(document.getElementById("cPers").value||0)+Number(document.getElementById("cBakim").value||0)+Number(document.getElementById("cPazarlama").value||0);
-  document.getElementById("icmalOzetKutu").innerHTML='<div class="row-between"><span>Satılan Ekmek:</span><b>'+sat+' Adet</b></div><div class="row-between"><span>Üretim Oranı (Un/Üretim):</span><b>'+(u/c).toFixed(2)+'</b></div><div class="row-between"><span>1 Birim Ekmek Maliyeti:</span><b style="color:#dc2626">'+bm.toFixed(2)+' TL</b></div><div class="row-between"><span>Aylık Toplam Ciro:</span><b style="color:#16a34a">'+ciro.toFixed(2)+' TL</b></div><div class="row-between"><span>Aylık Toplam Maliyet:</span><b>'+(sat*bm).toFixed(2)+' TL</b></div>';
+const u=Number(document.getElementById("mUretim").value||0),fi=Number(document.getElementById("mFire").value||0),c=Number(document.getElementById("mCuval").value||1),sf=Number(document.getElementById("mSatisFiyat").value||0),sat=u-fi,ciro=sat*sf;
+const bm=Number(document.getElementById("cUn").value||0)+Number(document.getElementById("cMaya").value||0)+Number(document.getElementById("cKatki").value||0)+Number(document.getElementById("cTuz").value||0)+Number(document.getElementById("cGaz").value||0)+Number(document.getElementById("cElek").value||0)+Number(document.getElementById("cPers").value||0)+Number(document.getElementById("cBakim").value||0)+Number(document.getElementById("cPazarlama").value||0);
+document.getElementById("icmalOzetKutu").innerHTML='<div class="row-between"><span>Satılan Ekmek:</span><b>'+sat+' Adet</b></div><div class="row-between"><span>Üretim Oranı (Un/Üretim):</span><b>'+(u/c).toFixed(2)+'</b></div><div class="row-between"><span>1 Birim Ekmek Maliyeti:</span><b style="color:#dc2626">'+bm.toFixed(2)+' TL</b></div><div class="row-between"><span>Aylık Toplam Ciro:</span><b style="color:#16a34a">'+ciro.toFixed(2)+' TL</b></div><div class="row-between"><span>Aylık Toplam Maliyet:</span><b>'+(sat*bm).toFixed(2)+' TL</b></div>';
 }
 
 async function maliyetKaydet(){
-  const ay=document.getElementById("icmalAy").value;
-  const r=await fetch(D_URL+"/aylik_icmal/"+ay,{method:"PATCH",headers:authHeaders(),body:JSON.stringify({fields:{ay:{stringValue:ay},uretim:{stringValue:document.getElementById("mUretim").value},fire:{stringValue:document.getElementById("mFire").value},cuval:{stringValue:document.getElementById("mCuval").value},satisFiyat:{stringValue:document.getElementById("mSatisFiyat").value},cUn:{stringValue:document.getElementById("cUn").value},cMaya:{stringValue:document.getElementById("cMaya").value},cKatki:{stringValue:document.getElementById("cKatki").value},cTuz:{stringValue:document.getElementById("cTuz").value},cGaz:{stringValue:document.getElementById("cGaz").value},cElek:{stringValue:document.getElementById("cElek").value},cPers:{stringValue:document.getElementById("cPers").value},cBakim:{stringValue:document.getElementById("cBakim").value},cPazarlama:{stringValue:document.getElementById("cPazarlama").value}}})});
-  if(!r.ok){
-    const err=await r.json();
-    return alert("❌ Kayıt Hatası: "+(err.error?err.error.message:r.status));
-  }
-  alert("✅ "+ay+" ayı icmal verileri kaydedildi!");
+const ay=document.getElementById("icmalAy").value;
+const r=await fetch(D_URL+"/aylik_icmal/"+ay,{method:"PATCH",headers:authHeaders(),body:JSON.stringify({fields:{ay:{stringValue:ay},uretim:{stringValue:document.getElementById("mUretim").value},fire:{stringValue:document.getElementById("mFire").value},cuval:{stringValue:document.getElementById("mCuval").value},satisFiyat:{stringValue:document.getElementById("mSatisFiyat").value},cUn:{stringValue:document.getElementById("cUn").value},cMaya:{stringValue:document.getElementById("cMaya").value},cKatki:{stringValue:document.getElementById("cKatki").value},cTuz:{stringValue:document.getElementById("cTuz").value},cGaz:{stringValue:document.getElementById("cGaz").value},cElek:{stringValue:document.getElementById("cElek").value},cPers:{stringValue:document.getElementById("cPers").value},cBakim:{stringValue:document.getElementById("cBakim").value},cPazarlama:{stringValue:document.getElementById("cPazarlama").value}}})});
+if(!r.ok){
+const err=await r.json();
+return alert("❌ Kayıt Hatası: "+(err.error?err.error.message:r.status));
+}
+alert("✅ "+ay+" ayı icmal verileri kaydedildi!");
 }
 
 function indirExcelTablo(dosyaAdi, tabloIcerik){
-  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px}th,td{border:1px solid #94a3b8;padding:6px 10px;text-align:left}th{background:#e2e8f0;font-weight:bold}</style></head><body><table>'+tabloIcerik+'</table></body></html>';
-  const b=new Blob(["\uFEFF"+html],{type:"application/vnd.ms-excel;charset=utf-8;"});
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(b);
-  a.download=dosyaAdi;
-  a.click();
+const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px}th,td{border:1px solid #94a3b8;padding:6px 10px;text-align:left}th{background:#e2e8f0;font-weight:bold}</style></head><body><table>'+tabloIcerik+'</table></body></html>';
+const b=new Blob(["\uFEFF"+html],{type:"application/vnd.ms-excel;charset=utf-8;"});
+const a=document.createElement("a");
+a.href=URL.createObjectURL(b);
+a.download=dosyaAdi;
+a.click();
+}
+
+function trSayi(val){
+return Number(val||0).toFixed(2).replace(".",",");
 }
 
 function indirSatis(){
-  const l=document.getElementById("raporDetayListe").querySelectorAll(".list-item");
-  if(!l.length)return alert("Önce Satışları Hesapla butonuna basın.");
-  let satirlar="<tr><th colspan='3' style='background:#16a34a;color:#fff'>HORASAN BELEDİYESİ HALK EKMEK - SATIŞ RAPORU</th></tr><tr><th>Tarih</th><th>Satılan Adet</th><th>Toplam Tutar (TL)</th></tr>";
-  l.forEach(item=>{
-    const sp=item.querySelector("span").innerText;
-    const b=item.querySelector("b").innerText.split(" Adet - ");
-    satirlar+="<tr><td>"+sp+"</td><td>"+b[0]+"</td><td>"+b[1].replace(" TL","").replace(".",",")+"</td></tr>";
-  });
-  satirlar+="<tr><th>GENEL TOPLAM</th><th>"+document.getElementById("raporAdet").innerText+"</th><th>"+document.getElementById("raporTutar").innerText.replace(".",",")+"</th></tr>";
-  indirExcelTablo("Horasan_Halk_Ekmek_Satislar.xls",satirlar);
+if(!sonRaporSatirlari.length)return alert("Önce Satışları Hesapla butonuna basın.");
+let satirlar="<tr><th colspan='8' style='background:#16a34a;color:#fff'>HORASAN BELEDİYESİ HALK EKMEK - DETAYLI SATIŞ, İADE, BAYAT VE FİRE RAPORU</th></tr>"+
+"<tr><th>Tarih</th><th>Büfe</th><th>Satış (Adet)</th><th>Satış Tutarı (TL)</th><th>İade (Adet)</th><th>Bayat Ekmek (Adet)</th><th>Fire (Adet)</th><th>Birim Fiyat (TL)</th></tr>";
+
+let genSatisAdet=0,genSatisTutar=0,genIade=0,genBayat=0,genFire=0;
+
+sonRaporSatirlari.forEach(gun=>{
+gun.bufeler.forEach(bf=>{
+satirlar+="<tr>"+
+"<td>"+gun.tarih+"</td>"+
+"<td>"+bf.bufeAdi+"</td>"+
+"<td>"+bf.satisAdet+"</td>"+
+"<td>"+trSayi(bf.satisTutar)+"</td>"+
+"<td>"+bf.iadeAdet+"</td>"+
+"<td>"+bf.bayatAdet+"</td>"+
+"<td>"+bf.fireAdet+"</td>"+
+"<td>"+trSayi(gun.fiyat)+"</td>"+
+"</tr>";
+});
+satirlar+="<tr style='background:#fffbeb;font-weight:bold'>"+
+"<td>"+gun.tarih+"</td>"+
+"<td>GÜN TOPLAMI</td>"+
+"<td>"+gun.satisAdet+"</td>"+
+"<td>"+trSayi(gun.satisTutar)+"</td>"+
+"<td>"+gun.iadeAdet+"</td>"+
+"<td>"+gun.bayatAdet+"</td>"+
+"<td>"+gun.fireAdet+"</td>"+
+"<td>"+trSayi(gun.fiyat)+"</td>"+
+"</tr>";
+
+genSatisAdet+=gun.satisAdet;
+genSatisTutar+=gun.satisTutar;
+genIade+=gun.iadeAdet;
+genBayat+=gun.bayatAdet;
+genFire+=gun.fireAdet;
+});
+
+satirlar+="<tr style='background:#1e293b;color:#fff;font-weight:bold'>"+
+"<td colspan='2'>GENEL TOPLAM</td>"+
+"<td>"+genSatisAdet+"</td>"+
+"<td>"+trSayi(genSatisTutar)+"</td>"+
+"<td>"+genIade+"</td>"+
+"<td>"+genBayat+"</td>"+
+"<td>"+genFire+"</td>"+
+"<td>-</td>"+
+"</tr>";
+
+indirExcelTablo("Horasan_Halk_Ekmek_Detayli_Rapor.xls",satirlar);
 }
 
 function indirStok(){
-  if(!stokCSV)return alert("Henüz stok kaydı yok.");
-  indirExcelTablo("Horasan_Halk_Ekmek_Stok.xls",stokCSV);
+if(!stokCSV)return alert("Henüz stok kaydı yok.");
+indirExcelTablo("Horasan_Halk_Ekmek_Stok.xls",stokCSV);
 }
 
 function indirIcmal(){
-  const u=Number(document.getElementById("mUretim").value||0),fi=Number(document.getElementById("mFire").value||0),c=Number(document.getElementById("mCuval").value||1);
-  const satirlar="<tr><th colspan='2' style='background:#1e293b;color:#fff'>HORASAN BELEDİYESİ GIDA LTD. ŞTİ. - AYLIK İCMAL</th></tr>"+
-    "<tr><th>Kalem</th><th>Değer</th></tr>"+
-    "<tr><td>Dönem</td><td>"+document.getElementById("icmalAy").value+"</td></tr>"+
-    "<tr><td>Üretim Miktarı</td><td>"+u+"</td></tr>"+
-    "<tr><td>Fire (Adet)</td><td>"+fi+"</td></tr>"+
-    "<tr><td>Satılan Ekmek</td><td>"+(u-fi)+"</td></tr>"+
-    "<tr><td>Kullanılan Un (Çuval)</td><td>"+c+"</td></tr>"+
-    "<tr><td>Ekmek Üretim Oranı</td><td>"+(u/c).toFixed(2).replace(".",",")+"</td></tr>"+
-    "<tr><td>Ekmek Un Maliyeti (TL)</td><td>"+document.getElementById("cUn").value.replace(".",",")+"</td></tr>"+
-    "<tr><td>Maya Maliyeti (TL)</td><td>"+document.getElementById("cMaya").value.replace(".",",")+"</td></tr>"+
-    "<tr><td>Katkı Maliyeti (TL)</td><td>"+document.getElementById("cKatki").value.replace(".",",")+"</td></tr>"+
-    "<tr><td>Tuz Maliyeti (TL)</td><td>"+document.getElementById("cTuz").value.replace(".",",")+"</td></tr>"+
-    "<tr><td>Doğalgaz Ort. Maliyeti (TL)</td><td>"+document.getElementById("cGaz").value.replace(".",",")+"</td></tr>"+
-    "<tr><td>Elektrik Ort. Maliyeti (TL)</td><td>"+document.getElementById("cElek").value.replace(".",",")+"</td></tr>"+
-    "<tr><td>Üretim Personeli Ort. Maliyeti (TL)</td><td>"+document.getElementById("cPers").value.replace(".",",")+"</td></tr>"+
-    "<tr><td>Bakım Onarım / Diğer (TL)</td><td>"+document.getElementById("cBakim").value.replace(".",",")+"</td></tr>"+
-    "<tr><td>Pazarlama Maliyeti (TL)</td><td>"+document.getElementById("cPazarlama").value.replace(".",",")+"</td></tr>";
-  indirExcelTablo("Horasan_Halk_Ekmek_Aylik_Icmal.xls",satirlar);
+const u=Number(document.getElementById("mUretim").value||0),fi=Number(document.getElementById("mFire").value||0),c=Number(document.getElementById("mCuval").value||1);
+const satirlar="<tr><th colspan='2' style='background:#1e293b;color:#fff'>HORASAN BELEDİYESİ GIDA LTD. ŞTİ. - AYLIK İCMAL</th></tr>"+
+"<tr><th>Kalem</th><th>Değer</th></tr>"+
+"<tr><td>Dönem</td><td>"+document.getElementById("icmalAy").value+"</td></tr>"+
+"<tr><td>Üretim Miktarı</td><td>"+u+"</td></tr>"+
+"<tr><td>Fire (Adet)</td><td>"+fi+"</td></tr>"+
+"<tr><td>Satılan Ekmek</td><td>"+(u-fi)+"</td></tr>"+
+"<tr><td>Kullanılan Un (Çuval)</td><td>"+c+"</td></tr>"+
+"<tr><td>Ekmek Üretim Oranı</td><td>"+(u/c).toFixed(2).replace(".",",")+"</td></tr>"+
+"<tr><td>Ekmek Un Maliyeti (TL)</td><td>"+document.getElementById("cUn").value.replace(".",",")+"</td></tr>"+
+"<tr><td>Maya Maliyeti (TL)</td><td>"+document.getElementById("cMaya").value.replace(".",",")+"</td></tr>"+
+"<tr><td>Katkı Maliyeti (TL)</td><td>"+document.getElementById("cKatki").value.replace(".",",")+"</td></tr>"+
+"<tr><td>Tuz Maliyeti (TL)</td><td>"+document.getElementById("cTuz").value.replace(".",",")+"</td></tr>"+
+"<tr><td>Doğalgaz Ort. Maliyeti (TL)</td><td>"+document.getElementById("cGaz").value.replace(".",",")+"</td></tr>"+
+"<tr><td>Elektrik Ort. Maliyeti (TL)</td><td>"+document.getElementById("cElek").value.replace(".",",")+"</td></tr>"+
+"<tr><td>Üretim Personeli Ort. Maliyeti (TL)</td><td>"+document.getElementById("cPers").value.replace(".",",")+"</td></tr>"+
+"<tr><td>Bakım Onarım / Diğer (TL)</td><td>"+document.getElementById("cBakim").value.replace(".",",")+"</td></tr>"+
+"<tr><td>Pazarlama Maliyeti (TL)</td><td>"+document.getElementById("cPazarlama").value.replace(".",",")+"</td></tr>";
+indirExcelTablo("Horasan_Halk_Ekmek_Aylik_Icmal.xls",satirlar);
 }
 
 function sekme(t){
-  document.getElementById("sec-satis").classList.add("hidden");
-  document.getElementById("sec-rapor").classList.add("hidden");
-  document.getElementById("sec-stok").classList.add("hidden");
-  document.getElementById("sec-maliyet").classList.add("hidden");
-  document.getElementById("tab-satis").classList.remove("active");
-  document.getElementById("tab-rapor").classList.remove("active");
-  document.getElementById("tab-stok").classList.remove("active");
-  document.getElementById("tab-maliyet").classList.remove("active");
-  document.getElementById("sec-"+t).classList.remove("hidden");
-  document.getElementById("tab-"+t).classList.add("active");
+["satis","iade","bayat","fire","rapor","stok","maliyet"].forEach(sec=>{
+document.getElementById("sec-"+sec).classList.add("hidden");
+document.getElementById("tab-"+sec).classList.remove("active");
+});
+document.getElementById("sec-"+t).classList.remove("hidden");
+document.getElementById("tab-"+t).classList.add("active");
 }
 </script>
 </body>
